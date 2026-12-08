@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost:3000/api/forgot-password
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"test@eshop.com\"\r
+
+    }"
+order: 1000

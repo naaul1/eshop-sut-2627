@@ -1,0 +1,100 @@
+{
+	"id": "decbf22c-4ca9-461e-a0da-0f23e950f53b",
+	"name": "EShop SUT - FR09 Environment",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "studentId",
+			"value": "23120066",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "userEmail",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "resetToken",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "userJwt",
+			"type": "default",
+			"enabled": true,
+			"secret": true
+		},
+		{
+			"key": "userJwt2",
+			"type": "default",
+			"enabled": true,
+			"secret": true
+		},
+		{
+			"key": "adminJwt",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "couponId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "user1Email",
+			"value": "test@eshop.com",
+			"type": "default",
+			"description": "Email of the test account whose database userId is 1.",
+			"enabled": true
+		},
+		{
+			"key": "user1Password",
+			"value": "Test1234!",
+			"type": "default",
+			"description": "Password of the test account whose database userId is 1.",
+			"enabled": true
+		},
+		{
+			"key": "user2Email",
+			"value": "test@domain.com",
+			"type": "default",
+			"description": "Email of the test account whose database userId is 2.",
+			"enabled": true
+		},
+		{
+			"key": "user2Password",
+			"value": "Test1234!",
+			"type": "default",
+			"description": "Password of the test account whose database userId is 2.",
+			"enabled": true
+		},
+		{
+			"key": "adminEmail",
+			"value": "admin@eshop.com",
+			"type": "default",
+			"description": "Email of a test account with role admin.",
+			"enabled": true
+		},
+		{
+			"key": "adminPassword",
+			"value": "Admin123!",
+			"type": "default",
+			"description": "Password of a test account with role admin.",
+			"enabled": true
+		}
+	],
+	"color": null,
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-12-08T20:19:37.059Z",
+	"_postman_exported_using": "Postman/12.39.6"
+}

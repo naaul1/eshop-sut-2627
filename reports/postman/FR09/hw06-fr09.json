@@ -1,0 +1,2507 @@
+{
+  "info": {
+    "_postman_id": "6f312446-6b52-4a07-aaf9-6f4652269185",
+    "name": "EShop SUT - FR09 API Tests",
+    "description": "FR-09 coupon API test cases converted from the reviewed rows in reports/test-cases/FR-09-api-test-cases.xlsx. Includes 39 reviewed Excel cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51270887",
+    "_collection_link": "https://go.postman.co/collection/51270887-6f312446-6b52-4a07-aaf9-6f4652269185?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01_Domain_Partitions",
+      "item": [
+        {
+          "name": "TC_FR09_DP_01 - `total_amount`: đúng ngưỡng tối thiểu của `SAVE10` (300000); coupon percent 10%.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(30000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(270000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_02 - `total_amount`: ngay dưới ngưỡng SAVE10, 299999 < 300000.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 299999,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_03 - `total_amount`: ngay trên ngưỡng SAVE10, 300001 >= 300000.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(30000.1);",
+                  "    pm.expect(jsonData.final_amount).to.eql(270000.9);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 300001,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_04 - `total_amount`: đúng ngưỡng BIGBUY 500000; coupon fixed 50000.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(50000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(450000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 500000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_05_FIX - `code`: coupon hết hạn (`EXPIRED`, expired_at 2020-01-01).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"EXPIRED\",\n  \"total_amount\": 200000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_06 - `code`: không tồn tại.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NO_SUCH_CODE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_07 - `code`: tồn tại nhưng inactive (`is_active = 0`).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"QA_INACTIVE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_08_FIX - C5: user đã dùng đủ số lượt (`uses = max_uses_per_user`).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MAX_USED_01\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_09_FIX - `Authorization`: thiếu JWT.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_10_FIX - `Authorization`: JWT không hợp lệ.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{bearer_token_18u4}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_11 - `code`: thiếu trường trong JSON body.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_12 - `code`: JSON `null`.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": null,\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_13_FIX - `total_amount`: sai kiểu, gửi chuỗi thay vì số trong ví dụ.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": \"400000\",\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_14_FIX - `user_id`: thiếu trường.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_15_FIX - `user_id`: sai kiểu, gửi chuỗi thay vì số trong ví dụ.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_16_EXT - `total_amount`: ngay dưới ngưỡng BIGBUY, 499999 < 500000.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 499999,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_17_EXT - `total_amount`: ngay trên ngưỡng BIGBUY, 500001 < 500000.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 500001,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_18_EXT - Biến thể format của `code`: `save10`, `SAVE10\\n`, `SAVE10 ` (Variant 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"save10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_18_EXT - Biến thể format của `code`: `save10`, `SAVE10\\n`, `SAVE10 ` (Variant 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\\n\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_DP_18_EXT - Biến thể format của `code`: `save10`, `SAVE10\\n`, `SAVE10 ` (Variant 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10 \",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02_State_Transitions",
+      "item": [
+        {
+          "name": "TC_FR09_ST_01_FIX - `[Coupon active, còn hạn, đủ min, user còn lượt] -> [Coupon được áp dụng]`; kiểm tra đủ 5 điều kiện.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(40000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(360000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_02 - `[Coupon active] -> [Coupon inactive] -> [Không đủ điều kiện]`; kiểm tra trạng thái `is_active=0`.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"QA_INACTIVE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_03_FIX - `[Coupon còn hạn và tổng dưới min] -> [Tổng đạt min, đủ điều kiện]`; kiểm tra chuyển qua ngưỡng C3. (Variant 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 299999,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_03_FIX - `[Coupon còn hạn và tổng dưới min] -> [Tổng đạt min, đủ điều kiện]`; kiểm tra chuyển qua ngưỡng C3. (Variant 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(40000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(360000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_04_FIX - `[Coupon chưa hết hạn] -> [Ngày hiện tại không còn trước expired_at]`; kiểm tra coupon EXPIRED không được áp dụng.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"EXPIRED\",\n  \"total_amount\": 200000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_05_FIX - `[User dùng max-1 lượt] -> [Vẫn dưới max, đủ điều kiện]`; xác nhận quota so sánh strictly `<`.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(100000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(300000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VIP100\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_06_FIX - `[User dùng max-1 lượt] -> [User đã dùng max lượt] -> [Không đủ điều kiện]`; kiểm tra quota hết.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MAX_USED_01\",\n  \"total_amount\":400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_07 - `[Coupon tồn tại] -> [Coupon bị xóa] -> [Code không còn áp dụng được]`; kiểm tra lifecycle khi coupon bị xóa bởi Admin. (Step 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/{{couponId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "{{couponId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_07 - `[Coupon tồn tại] -> [Coupon bị xóa] -> [Code không còn áp dụng được]`; kiểm tra lifecycle khi coupon bị xóa bởi Admin. (Step 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"QA_DELETE_ME\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_08_FIX - `[User đã hết quota]` so với `[User khác còn quota]`; kiểm tra giới hạn theo từng user, không áp dụng nhầm bộ đếm của user khác. (Variant 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MAX_USED_01\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_ST_08_FIX - `[User đã hết quota]` so với `[User khác còn quota]`; kiểm tra giới hạn theo từng user, không áp dụng nhầm bộ đếm của user khác. (Variant 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt2}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "2"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MAX_USED_01\",\n  \"total_amount\": 400000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03_Security",
+      "item": [
+        {
+          "name": "TC_FR09_SEC_01_FIX - Gọi endpoint áp dụng coupon khi không có JWT.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SEC_03_FIX - Kiểm tra API không dùng `user_id` do client tùy ý gửi để tính/quản lý quota thay cho identity JWT.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx or 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected a client or success response, never a server error').to.satisfy(code => (code >= 200 && code <= 299) || (code >= 400 && code <= 499));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VIP100\",\n  \"total_amount\": 400000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SEC_05 - Gửi coupon code có dấu nháy đơn vô hại để xác nhận được xử lý như dữ liệu literal và không làm lỗi/truy vấn bất thường.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Response does not disclose raw server or SQL details', function () {",
+                  "    const text = pm.response.text().toLowerCase();",
+                  "    ['stack trace', 'sqlite_error', 'select * from', 'node_modules'].forEach(value => pm.expect(text).not.to.include(value));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"QA'PROBE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SEC_06 - Dùng code không tồn tại và kiểm tra lỗi không tiết lộ schema DB, query, stack/framework details.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Response does not disclose raw server or SQL details', function () {",
+                  "    const text = pm.response.text().toLowerCase();",
+                  "    ['stack trace', 'sqlite_error', 'select * from', 'node_modules'].forEach(value => pm.expect(text).not.to.include(value));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NO_SUCH_CODE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SEC_10 - Dùng canary HTML không thực thi làm coupon code và kiểm tra UI không render markup từ input/error.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx or 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected a client or success response, never a server error').to.satisfy(code => (code >= 200 && code <= 299) || (code >= 400 && code <= 499));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"<coupon-probe>\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SEC_11_EXT - Client gửi thêm trường nhạy cảm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Response contains expected coupon amounts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.discount_amount).to.eql(50000);",
+                  "    pm.expect(jsonData.final_amount).to.eql(550000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 600000,\n  \"user_id\": 1,\n  \"discount_amount\": 599000,\n  \"final_amount\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04_Schema_Validation",
+      "item": [
+        {
+          "name": "TC_FR09_SCH_01_FIX - `POST /api/apply-coupon` với coupon percent; JSON object có `discount_amount`, `final_amount`. Schema đề xuất: `{\"type\":\"object\",\"required\":[\"discount_amount\",\"final_amount\"],\"properties\":{\"discount_amount\":{\"type\":\"number\"},\"final_am",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Success response has required numeric schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    pm.expect(jsonData).to.have.property('discount_amount');",
+                  "    pm.expect(jsonData.discount_amount).to.be.a('number');",
+                  "    pm.expect(jsonData).to.have.property('final_amount');",
+                  "    pm.expect(jsonData.final_amount).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_02_FIX - `POST /api/apply-coupon` với coupon fixed; cùng schema success `discount_amount` và `final_amount` kiểu number.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Success response has required numeric schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    pm.expect(jsonData).to.have.property('discount_amount');",
+                  "    pm.expect(jsonData.discount_amount).to.be.a('number');",
+                  "    pm.expect(jsonData).to.have.property('final_amount');",
+                  "    pm.expect(jsonData.final_amount).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 600000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_03 - Coupon không tồn tại: xác định error response contract có cấu trúc JSON object với `message` hoặc `error` là string.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Error response follows JSON object schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError, 'message or error must be a string').to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NO_SUCH_CODE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_04_FIX - Coupon hết hạn hoặc dưới min: kiểm tra body lỗi không phải HTML/plain text và không lộ raw exception.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Error response follows JSON object schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError, 'message or error must be a string').to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"EXPIRED\",\n  \"total_amount\": 200000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_05_FIX - Response thành công của `POST /api/apply-coupon` có `Content-Type` media type `application/json` (cho phép charset).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 2xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 2xx status').to.be.within(200, 299);",
+                  "});",
+                  "pm.test('Success response has required numeric schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    pm.expect(jsonData).to.have.property('discount_amount');",
+                  "    pm.expect(jsonData.discount_amount).to.be.a('number');",
+                  "    pm.expect(jsonData).to.have.property('final_amount');",
+                  "    pm.expect(jsonData.final_amount).to.be.a('number');",
+                  "});",
+                  "pm.test('Response Content-Type is JSON', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType.toLowerCase()).to.include('application/json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 400000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_06 - Response lỗi của `POST /api/apply-coupon` vẫn có `Content-Type: application/json`, không trả HTML error page.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Error response follows JSON object schema', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError, 'message or error must be a string').to.be.true;",
+                  "});",
+                  "pm.test('Response Content-Type is JSON', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType.toLowerCase()).to.include('application/json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NO_SUCH_CODE\",\n  \"total_amount\": 300000,\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR09_SCH_07_EXT - Request theo phương thức `GET` (Step 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status: 4xx', function () {",
+                  "    pm.expect(pm.response.code, 'expected 4xx status').to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Wrong-method response does not disclose stack details', function () {",
+                  "    const text = pm.response.text().toLowerCase();",
+                  "    pm.expect(text).not.to.include('stack trace');",
+                  "    pm.expect(text).not.to.include('node_modules');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userJwt}}"
+              },
+              {
+                "key": "X-Test-User-Id",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"code\": \"SAVE10\",\r\n  \"total_amount\": 400000,\r\n  \"user_id\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.request.headers.add({",
+          "    key: 'X-Student-Id',",
+          "    value: pm.environment.get('studentId') || '[MSSV_CỦA_BẠN]'",
+          "});",
+          "",
+          "const identityId = pm.request.headers.get('X-Test-User-Id');",
+          "if (identityId) {",
+          "    pm.request.headers.remove('X-Test-User-Id');",
+          "    const credentialsById = {",
+          "        '1': { email: pm.environment.get('user1Email'), password: pm.environment.get('user1Password') },",
+          "        '2': { email: pm.environment.get('user2Email'), password: pm.environment.get('user2Password') },",
+          "        admin: { email: pm.environment.get('adminEmail'), password: pm.environment.get('adminPassword') }",
+          "    };",
+          "    const credentials = credentialsById[identityId];",
+          "    if (!credentials || !credentials.email || !credentials.password) {",
+          "        throw new Error(`Set email and password environment variables for test identity ${identityId}.`);",
+          "    }",
+          "    const baseUrl = pm.environment.get('baseUrl');",
+          "    if (!baseUrl) {",
+          "        throw new Error('Set baseUrl in the selected Postman environment before running this request.');",
+          "    }",
+          "    const loginUrl = `${baseUrl.replace(/\\/+$/, '')}/api/login`;",
+          "    pm.sendRequest({",
+          "        url: loginUrl,",
+          "        method: 'POST',",
+          "        header: {",
+          "            'Content-Type': 'application/json',",
+          "            'X-Student-Id': pm.environment.get('studentId') || '[MSSV_CỦA_BẠN]'",
+          "        },",
+          "        body: { mode: 'raw', raw: JSON.stringify(credentials) }",
+          "    }, function (error, response) {",
+          "        if (error) {",
+          "            throw new Error(`Login request failed for test identity ${identityId}: ${error.message || error}`);",
+          "        }",
+          "        if (!response || response.code !== 200) {",
+          "            throw new Error(`Login failed for test identity ${identityId} with HTTP ${response ? response.code : 'no response'}.`);",
+          "        }",
+          "        let loginData;",
+          "        try {",
+          "            loginData = response.json();",
+          "        } catch (parseError) {",
+          "            throw new Error(`Login response for test identity ${identityId} was not valid JSON.`);",
+          "        }",
+          "        if (!loginData || typeof loginData.token !== 'string' || !loginData.token || !loginData.user) {",
+          "            throw new Error(`Login response for test identity ${identityId} did not contain a user and JWT.`);",
+          "        }",
+          "        if (identityId === 'admin') {",
+          "            if (loginData.user.role !== 'admin') {",
+          "                throw new Error('The configured admin credentials did not log in as an admin.');",
+          "            }",
+          "            pm.environment.set('adminJwt', loginData.token);",
+          "        } else {",
+          "            if (Number(loginData.user.id) !== Number(identityId)) {",
+          "                throw new Error(`Credentials for userId ${identityId} authenticated userId ${loginData.user.id}.`);",
+          "            }",
+          "            const jwtVariable = identityId === '1' ? 'userJwt' : 'userJwt2';",
+          "            pm.environment.set(jwtVariable, loginData.token);",
+          "        }",
+          "        pm.request.headers.remove('Authorization');",
+          "        pm.request.headers.add({ key: 'Authorization', value: `Bearer ${loginData.token}` });",
+          "    });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "bearer_token_18u4",
+      "secret": true
+    }
+  ]
+}

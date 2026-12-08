@@ -89,8 +89,12 @@ function initDatabase() {
 
         // Seed Users
         const insertUser = db.prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
-        insertUser.run('Admin User', 'admin@eshop.com', 'Admin123!', 'admin');
         insertUser.run('Test User', 'test@eshop.com', 'Test1234!', 'user');
+        insertUser.run('Test User 2', 'test@domain.com', 'Test1234!', 'user');
+        insertUser.run('Test User A', 'userA@domain.com', 'Test1234!', 'user');
+        insertUser.run('Test User B', 'userB@domain.com', 'Test1234!', 'user');
+        insertUser.run('Admin User', 'admin@eshop.com', 'Admin123!', 'admin');
+
         insertUser.finalize();
 
         // Seed Products
@@ -108,10 +112,13 @@ function initDatabase() {
         insertCoupon.run('BIGBUY', 'fixed', 50000, 500000, '2099-12-31', 1, 1);  // 50k off, min 500k, valid
         insertCoupon.run('VIP100', 'fixed', 100000, 300000, '2099-12-31', 1, 2); // 100k off, min 300k, max 2 uses
         insertCoupon.run('EXPIRED', 'percent', 20, 100000, '2020-01-01', 1, 1);  // 20% off, EXPIRED
+        insertCoupon.run('QA_DELETE_ME', 'percent', 20, 0, '2099-01-01', 1, 1);  // To be deleted
+        insertCoupon.run('MAX_USED_01', 'percent', 15, 0, '2099-01-01', 1, 1); // Max uses reached by user 1
         insertCoupon.finalize();
 
         const insertCouponUsage = db.prepare('INSERT INTO coupon_usage (coupon_id, user_id) VALUES (?, ?)');
         insertCouponUsage.run(1, 2);
+        insertCouponUsage.run(6, 1);
         insertCouponUsage.finalize();
 
         console.log('Database initialized and seeded (Phase 2).');

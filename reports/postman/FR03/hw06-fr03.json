@@ -1,0 +1,2888 @@
+{
+  "info": {
+    "_postman_id": "9bb65370-766e-4fe3-88d5-883a63dd42e6",
+    "name": "EShop SUT — FR03 Forgot Password & Reset Password",
+    "description": "Generated from approved cases in reports/test-cases/FR-03-test-cases.xlsx. Set baseUrl and required test-account data in the active environment before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51270887",
+    "_collection_link": "https://go.postman.co/collection/51270887-9bb65370-766e-4fe3-88d5-883a63dd42e6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01_Domain_Partitions",
+      "item": [
+        {
+          "name": "TC_FR03_DP_01_FIX — forgot-password.email: chuỗi email theo ví dụ trong spec",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_02 — forgot-password.email: thiếu trường",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_03 — forgot-password.email: giá trị null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_04 — forgot-password.email: chuỗi rỗng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_05 — forgot-password.email: chỉ chứa khoảng trắng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_06 — forgot-password.email: sai định dạng email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abc@\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_07_FIX — forgot-password.email: sai kiểu, truyền object thay cho chuỗi mẫu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": {\n    \"value\": \"test@domain.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_08_FIX — reset-password: payload mẫu; phân vùng giá trị được minh họa trong spec",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'test@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_09 — reset-password.email: thiếu trường",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resetToken\": \"123456\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_10_FIX — reset-password.resetToken: thiếu trường",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_11_FIX — reset-password.resetToken: giá trị null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": null,\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_12_FIX — reset-password.resetToken: chuỗi rỗng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_13_FIX — reset-password.resetToken: sai kiểu, truyền mảng thay cho chuỗi mẫu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": [],\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_14_FIX — reset-password.newPassword: giá trị null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_DP_15 — reset-password.newPassword: sai kiểu, truyền số nguyên thay cho chuỗi mẫu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'test@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": 123456\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02_State_Transitions",
+      "item": [
+        {
+          "name": "TC_FR03_ST_01 — [Chưa có yêu cầu Reset] -> [Đã tạo resetToken]; xác nhận khởi tạo quy trình",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_02 — [Đã tạo resetToken] -> [Đã đặt lại mật khẩu / Token đã tiêu thụ]; hoàn tất reset bằng token được cấp cho cùng email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_03 — [Đã đặt lại mật khẩu] -> [Đăng nhập bằng mật khẩu cũ bị từ chối]; xác nhận credential cũ không còn dùng được",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"password\": \"OldPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_04 — [Đã đặt lại mật khẩu] -> [Đăng nhập bằng mật khẩu mới thành công]; xác nhận credential mới có hiệu lực",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"password\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_05 — [Chưa có yêu cầu Reset] -> [Thử reset trực tiếp]; kiểm tra nhảy cóc trạng thái với token chưa từng được cấp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"999999\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_06 — [Token đã tiêu thụ] -> [Thử tái sử dụng token]; kiểm tra replay sau lần reset thành công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"ReplayAttempt789!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_07 — [Đã tạo token_1] -> [token_1 bị vô hiệu sau khi tạo token_2]; kiểm tra ghi đè token — create token_1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) pm.environment.set('token_1', jsonData.resetToken);",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_07 — [Đã tạo token_1] -> [token_1 bị vô hiệu sau khi tạo token_2]; kiểm tra ghi đè token — create token_2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) pm.environment.set('token_2', jsonData.resetToken);",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_07 — [Đã tạo token_1] -> [token_1 bị vô hiệu sau khi tạo token_2]; kiểm tra ghi đè token — try token_1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{token_1}}\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_08 — [Token được cấp cho userA] -> [Thử reset cho userB]; kiểm tra ràng buộc cặp email-token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userB@domain.com\",\n  \"resetToken\": \"{{resetTokenA}}\",\n  \"newPassword\": \"UserBNew456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_ST_09 — [Đã tạo resetToken] -> [Thử đặt mật khẩu trùng mật khẩu hiện tại]; kiểm tra không đổi credential",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"OldPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03_Security",
+      "item": [
+        {
+          "name": "TC_FR03_SEC_01 — So sánh phản hồi cho email tồn tại và email chưa đăng ký. — registered email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.environment.set('fr03EnumerationStatus', String(pm.response.code));",
+                  "    pm.environment.set('fr03EnumerationMessage', String(jsonData.message || jsonData.error || ''));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_01 — So sánh phản hồi cho email tồn tại và email chưa đăng ký. — unregistered email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"absent.user@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_03 — Kiểm tra độ dài, giá trị cố định và nguồn ngẫu nhiên của OTP qua các lần tạo token. — first OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.test('OTP is at least six digits and changes across requests', function () {",
+                  "        pm.expect(jsonData.resetToken).to.be.a('string').and.match(/^\\d{6,}$/);",
+                  "        pm.environment.set('fr03SecurityTokenFirst', jsonData.resetToken);",
+                  "    });",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_03 — Kiểm tra độ dài, giá trị cố định và nguồn ngẫu nhiên của OTP qua các lần tạo token. — second OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.test('OTP is at least six digits and changes across requests', function () {",
+                  "        pm.expect(jsonData.resetToken).to.be.a('string').and.match(/^\\d{6,}$/);",
+                  "    });",
+                  "    pm.test('Second OTP is not the same as the first OTP', function () {",
+                  "        pm.expect(jsonData.resetToken).not.to.eql(pm.environment.get('fr03SecurityTokenFirst'));",
+                  "    });",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_06 — Kiểm tra email được xử lý như dữ liệu literal và không làm thay đổi cấu trúc truy vấn. Dùng canary dấu nháy đơn, không dùng biểu thức khai thác.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const responseBody = pm.response.text();",
+                  "const sqlErrorPatterns = [",
+                  "    \"SQL syntax\",",
+                  "    \"SqlException\",",
+                  "    \"ORA-\",",
+                  "    \"PostgreSQL\",",
+                  "    \"SQLite\",",
+                  "    \"Unclosed quotation mark\",",
+                  "    \"Stack trace:\",",
+                  "    \"at System.Data\"",
+                  "];",
+                  "pm.test(\"SQL Stack Trace exposure check\", function () {",
+                  "    let foundError = sqlErrorPatterns.some(pattern => responseBody.includes(pattern));",
+                  "    pm.expect(foundError, \"Warning: SQL Stack Trace detected in Response!\").to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa-sec05-probe'@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_07 — Kiểm tra resetToken có được bind như dữ liệu literal, không ảnh hưởng truy vấn hoặc đổi mật khẩu khi token không hợp lệ.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const responseBody = pm.response.text();",
+                  "const sqlErrorPatterns = [",
+                  "    \"SQL syntax\",",
+                  "    \"SqlException\",",
+                  "    \"ORA-\",",
+                  "    \"PostgreSQL\",",
+                  "    \"SQLite\",",
+                  "    \"Unclosed quotation mark\",",
+                  "    \"Stack trace:\",",
+                  "    \"at System.Data\"",
+                  "];",
+                  "pm.test(\"SQL Stack Trace exposure check\", function () {",
+                  "    let foundError = sqlErrorPatterns.some(pattern => responseBody.includes(pattern));",
+                  "    pm.expect(foundError, \"Warning: SQL Stack Trace detected in Response!\").to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"qa-sec05-token'\",\n  \"newPassword\": \"ResetProbe!2468\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_08 — Dùng chuỗi HTML-like vô hại làm canary và kiểm tra mọi nơi hiển thị input đều render dưới dạng text đã escape.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "const isHtmlHeader = contentType.includes(\"text/html\");",
+                  "",
+                  "const responseBody = pm.response.text().trim();",
+                  "const htmlRegex = /<!DOCTYPE\\s+html|<html[\\s>]|<head[\\s>]|<body[\\s>]|<div[\\s>]|<p[\\s>]|<script[\\s>]/i;",
+                  "const isHtmlBody = htmlRegex.test(responseBody);",
+                  "",
+                  "pm.test(\"Response body does not contain HTML\", function () {",
+                  "    const isHtml = isHtmlHeader || isHtmlBody;",
+                  "    ",
+                  "    if (isHtml) {",
+                  "        console.log(\"Warning: Response contain HTML\");",
+                  "    }",
+                  "    ",
+                  "    pm.expect(isHtml, \"Response should not contain HTML\").to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa-xss-probe<qa-tag>@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_09 — Thử đặt mật khẩu rất yếu bằng token hợp lệ để xác nhận chính sách mật khẩu.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'userA@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SEC_10 — Xác minh mật khẩu sau reset không được lưu dưới dạng plaintext trong DB test.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'userA@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"userA@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"StorageProbe!2468\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04_Schema_Validation",
+      "item": [
+        {
+          "name": "TC_FR03_SCH_01 — POST /api/forgot-password; top-level JSON object, bắt buộc message và resetToken; cả hai string; message khớp chính xác; resetToken không rỗng.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Required response fields have the expected types', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.be.a('string');",
+                  "    pm.expect(jsonData).to.have.property('resetToken');",
+                  "    pm.expect(jsonData.resetToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(jsonData.message).to.eql('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_02 — POST /api/forgot-password; response object không có trường nhạy cảm dư thừa password, passwordHash, role, id.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Sensitive response fields are absent', function () {",
+                  "    pm.expect(jsonData).not.to.have.any.keys('password', 'passwordHash', 'role', 'id');",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_03 — POST /api/reset-password; response là JSON object không rỗng; bắt buộc message kiểu string; không chứa newPassword hoặc resetToken.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Required response fields have the expected types', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.be.a('string');",
+                  "    pm.expect(Object.keys(jsonData).length).to.be.greaterThan(0);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('newPassword', 'resetToken');",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'test@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_04 — POST /api/forgot-password; lỗi validation trả JSON object có ít nhất message hoặc error kiểu string; không trả raw stack/database/framework details.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Error response has a string message or error and no internal details', function () {",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError).to.eql(true);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('stack', 'stackTrace', 'sql', 'query');",
+                  "    pm.expect(pm.response.text()).not.to.match(/<\\s*html|stack trace|sqlstate|node_modules/i);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_05 — POST /api/reset-password; token sai trả JSON object có message hoặc error kiểu string; không rò rỉ stack/database/framework details.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Error response has a string message or error and no internal details', function () {",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError).to.eql(true);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('stack', 'stackTrace', 'sql', 'query');",
+                  "    pm.expect(pm.response.text()).not.to.match(/<\\s*html|stack trace|sqlstate|node_modules/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"invalid-token-qa\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_06 — POST /api/forgot-password success; header Content-Type có media type application/json, chấp nhận charset parameter.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Required response fields have the expected types', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.be.a('string');",
+                  "    pm.expect(jsonData).to.have.property('resetToken');",
+                  "    pm.expect(jsonData.resetToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(jsonData.message).to.eql('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_07 — POST /api/reset-password success; header Content-Type có media type application/json.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Required response fields have the expected types', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.be.a('string');",
+                  "    pm.expect(Object.keys(jsonData).length).to.be.greaterThan(0);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('newPassword', 'resetToken');",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawBaseUrl = pm.variables.get('baseUrl');",
+                  "if (!rawBaseUrl) {",
+                  "    throw new Error('Chưa cấu hình baseUrl trong environment hoặc collection.');",
+                  "}",
+                  "",
+                  "const baseUrl = rawBaseUrl.replace(/\\/+$/, '');",
+                  "const email = 'test@domain.com';",
+                  "",
+                  "pm.environment.unset('resetToken');",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/forgot-password`,",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Accept': 'application/json'",
+                  "    },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ email })",
+                  "    }",
+                  "}, (error, response) => {",
+                  "    if (error) {",
+                  "        console.error('Không lấy được resetToken:', error);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (response.code !== 200) {",
+                  "        console.error(`Lấy resetToken thất bại: HTTP ${response.code}`);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let jsonData;",
+                  "    try {",
+                  "        jsonData = response.json();",
+                  "    } catch (parseError) {",
+                  "        console.error('Response lấy token không phải JSON hợp lệ:', parseError);",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    if (!jsonData.resetToken) {",
+                  "        console.error('Response không có resetToken.');",
+                  "        pm.execution.skipRequest();",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.environment.set('resetToken', jsonData.resetToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_08 — Lỗi của cả hai endpoint; header vẫn là JSON và body không phải HTML/plain-text error page. — forgot-password error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Error response has a string message or error and no internal details', function () {",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError).to.eql(true);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('stack', 'stackTrace', 'sql', 'query');",
+                  "    pm.expect(pm.response.text()).not.to.match(/<\\s*html|stack trace|sqlstate|node_modules/i);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.resetToken) {",
+                  "        pm.environment.set('resetToken', jsonData.resetToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_FR03_SCH_08 — Lỗi của cả hai endpoint; header vẫn là JSON và body không phải HTML/plain-text error page. — reset-password error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 4xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(contentType).to.match(/application\\/json/i);",
+                  "});",
+                  "let jsonData;",
+                  "pm.test('Response is a JSON object', function () {",
+                  "    jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object').and.not.to.be.an('array');",
+                  "});",
+                  "pm.test('Error response has a string message or error and no internal details', function () {",
+                  "    const hasMessage = typeof jsonData.message === 'string';",
+                  "    const hasError = typeof jsonData.error === 'string';",
+                  "    pm.expect(hasMessage || hasError).to.eql(true);",
+                  "    pm.expect(jsonData).not.to.have.any.keys('stack', 'stackTrace', 'sql', 'query');",
+                  "    pm.expect(pm.response.text()).not.to.match(/<\\s*html|stack trace|sqlstate|node_modules/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@domain.com\",\n  \"resetToken\": \"invalid-token-qa\",\n  \"newPassword\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.add({",
+          "    key: 'X-Student-Id',",
+          "    value: pm.environment.get('studentId') || '23120066'",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "resetToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resetTokenA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_2",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

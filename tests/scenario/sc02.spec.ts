@@ -1,26 +1,30 @@
 import { test, expect, APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test';
-import { loginViaAPI, registerViaAPI, seedAuthToken } from '../support/auth';
+import { loginViaAPI, registerViaAPI, seedAuthToken, uniqueEmail } from '../support/auth';
 import { HomePage } from '../pages/HomePage';
+import {
+  ADMIN_CREDENTIALS,
+  ADMIN_URL,
+  AIRPODS,
+  API_URL,
+  DEFAULT_PASSWORD,
+  IPHONE,
+  SAVE10,
+  SAVE10_TOTAL,
+  SCENARIO,
+  TAMPERED_TOTAL,
+  formatVnd,
+} from '../data/test-data';
 
-const API = 'http://localhost:3000';
-const ADMIN_URL = 'http://localhost:5174';
-const PASSWORD = 'Test1234!';
-const ADMIN = { email: 'admin@eshop.com', password: 'Admin123!' };
-const PRODUCTS = [
-  { name: 'iPhone 15 Pro Max', price: 30_000_000 },
-  { name: 'Tai nghe AirPods Pro 2', price: 6_000_000 },
-];
-const CART_TOTAL = PRODUCTS.reduce((total, product) => total + product.price, 0);
-const EXPECTED_TOTAL = Math.floor(CART_TOTAL * 0.9);
+const PRODUCTS = [IPHONE, AIRPODS];
 
 async function createUser(request: APIRequestContext): Promise<{ token: string; id: number }> {
-  const email = `scenario-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  const email = uniqueEmail('scenario');
   const registered = await registerViaAPI(request, {
     name: 'Scenario User',
     email,
-    password: PASSWORD,
+    password: DEFAULT_PASSWORD,
   });
-  const { token, user } = await loginViaAPI(request, { email, password: PASSWORD });
+  const { token, user } = await loginViaAPI(request, { email, password: DEFAULT_PASSWORD });
   return { token, id: user.id ?? registered.id };
 }
 
@@ -36,8 +40,8 @@ async function loginAdmin(browser: Browser): Promise<{
   const ordersLoaded = page.waitForResponse(
     (response) => response.url().endsWith('/api/admin/orders') && response.ok(),
   );
-  await page.getByPlaceholder('Email').fill(ADMIN.email);
-  await page.getByPlaceholder('Password').fill(ADMIN.password);
+  await page.getByPlaceholder('Email').fill(ADMIN_CREDENTIALS.email);
+  await page.getByPlaceholder('Password').fill(ADMIN_CREDENTIALS.password);
   await page.getByRole('button', { name: 'Login' }).click();
   const ordersResponse = await ordersLoaded;
   const orders = await ordersResponse.json() as Array<{
@@ -65,7 +69,7 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
   browser,
   request,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(SCENARIO.timeoutMs);
 
   const userContext = await browser.newContext();
   const userPage = await userContext.newPage();
@@ -88,20 +92,20 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await expect(userPage).toHaveURL(/\/checkout$/);
     await expect(userPage.getByRole('listitem')).toHaveCount(2);
 
-    await userPage.getByPlaceholder('Nhập mã giảm giá...').fill('SAVE10');
+    await userPage.getByPlaceholder('Nhập mã giảm giá...').fill(SAVE10.code);
     await userPage.getByRole('button', { name: 'Áp dụng' }).click();
     await expect(userPage.getByText(/Áp dụng thành công/)).toBeVisible();
     await expect.soft(
       userPage.getByRole('paragraph').filter({ hasText: 'Thành tiền:' }),
       'SAVE10 should reduce the cart total by 10%',
-    ).toContainText('32.400.000 ₫');
+    ).toContainText(formatVnd(SAVE10_TOTAL));
 
     let clientTotal: number | undefined;
     await userPage.route('**/api/checkout', async (route) => {
       const payload = route.request().postDataJSON() as { total_amount: number };
       clientTotal = payload.total_amount;
       await route.continue({
-        postData: JSON.stringify({ ...payload, total_amount: 1 }),
+        postData: JSON.stringify({ ...payload, total_amount: TAMPERED_TOTAL }),
       });
     });
 
@@ -115,14 +119,14 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await expect(userPage.getByRole('heading', { name: 'Thanh toán thành công!' })).toBeVisible();
 
     const savedOrder = await (
-      await request.get(`${API}/api/orders/${orderId}`)
+      await request.get(`${API_URL}/api/orders/${orderId}`)
     ).json() as { id: number; total_amount: number; status: string };
     expect.soft(clientTotal, 'checkout should send the correctly discounted total')
-      .toBe(EXPECTED_TOTAL);
+      .toBe(SAVE10_TOTAL);
     expect.soft(savedOrder.total_amount, 'backend should recalculate the order total')
-      .toBe(EXPECTED_TOTAL);
+      .toBe(SAVE10_TOTAL);
     expect.soft(savedOrder.total_amount, 'backend must not trust the intercepted client total')
-      .not.toBe(1);
+      .not.toBe(TAMPERED_TOTAL);
 
     const ordersLoaded = adminPage.waitForResponse(
       (response) => response.url().endsWith('/api/admin/orders') && response.ok(),
@@ -174,7 +178,7 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await adminPage.getByText('Dashboard', { exact: true }).first().click();
     const revenueAfter = await readRevenue(adminPage);
     expect.soft(revenueAfter - admin.revenueBefore, 'dashboard revenue should increase by the delivered order total')
-      .toBe(EXPECTED_TOTAL);
+      .toBe(SAVE10_TOTAL);
   } finally {
     await userContext.close();
     await admin.context.close();

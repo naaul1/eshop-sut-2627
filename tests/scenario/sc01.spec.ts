@@ -10,25 +10,28 @@ import { CartPage } from '../pages/CartPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
-import { registerViaAPI } from '../support/auth';
-import { applyApiThrottle } from '../support/throttle';
-
-const PASSWORD: string = 'Test1234!';
+import { registerViaAPI, uniqueEmail } from '../support/auth';
+import { applyThrottleFromEnv } from '../support/throttle';
+import {
+    DEFAULT_PASSWORD,
+    DEFAULT_THROTTLE_MS,
+    SEARCH_KEYWORD,
+    TEXT,
+    XSS_PAYLOAD,
+} from '../data/test-data';
 
 test.beforeEach(async ({ page }) => {
-    const delay = Number(process.env.THROTTLE_MS || 0);
-    if (delay > 0) await applyApiThrottle(page, delay)
-    else await applyApiThrottle(page, 300);
+    await applyThrottleFromEnv(page, DEFAULT_THROTTLE_MS);
 });
 
 test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
-    const email = `scenario-smoke-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+    const email = uniqueEmail('scenario-smoke');
     const loginPage = new LoginPage(page);
     const home = new HomePage(page);
     let totalProducts = 0;
 
     await test.step('Create a throwaway user via API', async () => {
-        await registerViaAPI(request, { name: 'Scenario Smoke User', email, password: PASSWORD });
+        await registerViaAPI(request, { name: 'Scenario Smoke User', email, password: DEFAULT_PASSWORD });
     });
 
     await test.step('Navigate to the login page', async () => {
@@ -36,7 +39,7 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     });
 
     await test.step('Enter valid credentials and submit the form', async () => {
-        await loginPage.login(email, PASSWORD);
+        await loginPage.login(email, DEFAULT_PASSWORD);
     });
 
     await test.step('Verify that the user is redirected to the home page', async () => {
@@ -54,7 +57,6 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
 
         const productCount = await home.productCards.count();
         totalProducts = productCount;
-        console.log(`Found ${productCount} product cards on the page.`);
 
         for (let i = 0; i < productCount; i++) {
             const productCard = home.productCards.nth(i);
@@ -98,34 +100,34 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     });
 
     await test.step('Search products by name', async () => {
-        await home.search('iPhone');
+        await home.search(SEARCH_KEYWORD);
 
         await expect.soft(
             home.productCards.first(),
-            'At least one product card should be visible after searching for "iPhone"',
+            `At least one product card should be visible after searching for "${SEARCH_KEYWORD}"`,
         ).toBeVisible();
         // Wait until the filtered result has replaced the full catalog.
         await expect(
-            home.productCards.filter({ hasNotText: 'iPhone' }),
+            home.productCards.filter({ hasNotText: SEARCH_KEYWORD }),
             'Every visible product should match the search keyword',
         ).toHaveCount(0);
 
         const productCount = await home.productCards.count();
         expect.soft(
             productCount,
-            'Expected at least one product to be found after searching for "iPhone"',
+            `Expected at least one product to be found after searching for "${SEARCH_KEYWORD}"`,
         ).toBeGreaterThan(0);
 
         for (let index = 0; index < productCount; index++) {
             await expect.soft(
                 home.productCards.nth(index).getByRole('heading', { level: 2 }),
                 `Product ${index + 1} name should match the search keyword`,
-            ).toContainText('iPhone', { ignoreCase: true });
+            ).toContainText(SEARCH_KEYWORD, { ignoreCase: true });
         }
     });
 
     await test.step('Verify that HTML search input is escaped', async () => {
-        const htmlKeyword = '<img src=x onerror=alert("XSS")>';
+        const htmlKeyword = XSS_PAYLOAD;
 
         await home.search(htmlKeyword);
 
@@ -135,7 +137,7 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
             resultText,
             `Result text should display the escaped HTML keyword: ${htmlKeyword}`,
         ).toHaveText(
-            `Kết quả tìm kiếm cho: ${htmlKeyword}`,
+            `${TEXT.searchResultPrefix} ${htmlKeyword}`,
         );
 
         await expect.soft(

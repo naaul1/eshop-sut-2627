@@ -1,25 +1,32 @@
 import { test, expect, APIRequestContext, Page } from '@playwright/test';
-import { loginViaAPI, registerViaAPI, seedAuthToken } from '../support/auth';
-import { applyApiThrottle } from '../support/throttle';
+import { loginViaAPI, registerViaAPI, seedAuthToken, uniqueEmail } from '../support/auth';
+import { applyThrottleFromEnv } from '../support/throttle';
 import { HomePage } from '../pages/HomePage';
+import {
+  AIRPODS,
+  BIGBUY,
+  BIGBUY_BELOW_MIN_TOTAL,
+  COUPON_CASES,
+  DEFAULT_PASSWORD,
+  IPHONE,
+  SAVE10,
+  TEXT,
+} from '../data/test-data';
 
-const PASSWORD = 'Test1234!';
-const PRODUCTS = ['iPhone 15 Pro Max', 'Tai nghe AirPods Pro 2'];
-//const EXPECTED_SAVE10_TOTAL = 32_400_000;
+const PRODUCTS = [IPHONE.name, AIRPODS.name];
 
 test.beforeEach(async ({ page }) => {
-  const delay = Number(process.env.THROTTLE_MS || 0);
-  if (delay > 0) await applyApiThrottle(page, delay);
+  await applyThrottleFromEnv(page);
 });
 
 async function createUser(request: APIRequestContext): Promise<string> {
-  const email = `scenario3-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  const email = uniqueEmail('scenario3');
   await registerViaAPI(request, {
     name: 'Scenario 3 User',
     email,
-    password: PASSWORD,
+    password: DEFAULT_PASSWORD,
   });
-  const { token } = await loginViaAPI(request, { email, password: PASSWORD });
+  const { token } = await loginViaAPI(request, { email, password: DEFAULT_PASSWORD });
   return token;
 }
 
@@ -43,35 +50,7 @@ async function applyCoupon(page: Page, code: string): Promise<void> {
   await page.getByRole('button', { name: 'Áp dụng' }).click();
 }
 
-/*
-const couponCases = [
-  {
-    name: 'SAVE10 reduces an eligible order by 10%',
-    code: 'SAVE10',
-    expectedMessage: /Áp dụng thành công/,
-    expectedTotal: EXPECTED_SAVE10_TOTAL,
-  },
-  {
-    name: 'EXPIRED is rejected',
-    code: 'EXPIRED',
-    expectedMessage: /Mã giảm giá đã hết hạn/,
-  },
-  {
-    name: 'an unknown coupon is rejected',
-    code: 'NO_SUCH_COUPON',
-    expectedMessage: /Mã giảm giá không tồn tại/,
-  },
-] as const;
-*/
-const data = require('./data/sc03_data.json');
-const couponCases = data as ReadonlyArray<{
-  name: string;
-  code: string;
-  expectedMessage: string;
-  expectedTotal?: number;
-}>;
-
-for (const couponCase of couponCases) {
+for (const couponCase of COUPON_CASES) {
   test(`Scenario 3: ${couponCase.name}`, async ({ page, request }) => {
     await openCheckout(page, request);
     await applyCoupon(page, couponCase.code);
@@ -84,7 +63,7 @@ for (const couponCase of couponCases) {
         .innerText();
       expect.soft(
         Number(totalText.replace(/[^\d]/g, '')),
-        'SAVE10 should reduce the cart total by 10%',
+        couponCase.name,
       ).toBe(couponCase.expectedTotal);
       return;
     }
@@ -97,17 +76,17 @@ for (const couponCase of couponCases) {
 
 test('Scenario 3: BIGBUY is rejected below its minimum order amount', async ({ page, request }) => {
   await openCheckout(page, request);
-  await page.getByRole('spinbutton').fill('400000');
-  await applyCoupon(page, 'BIGBUY');
+  await page.getByRole('spinbutton').fill(String(BIGBUY_BELOW_MIN_TOTAL));
+  await applyCoupon(page, BIGBUY.code);
 
   await expect(
-    page.getByRole('paragraph').filter({ hasText: 'Đơn hàng chưa đủ giá trị tối thiểu' }),
+    page.getByRole('paragraph').filter({ hasText: TEXT.couponBelowMin }),
   ).toBeVisible();
 });
 
 test('Scenario 3: SAVE10 cannot be reused after checkout by the same user', async ({ page, request }) => {
   await openCheckout(page, request);
-  await applyCoupon(page, 'SAVE10');
+  await applyCoupon(page, SAVE10.code);
   await expect(page.getByText(/Áp dụng thành công/)).toBeVisible();
   await page.getByRole('button', { name: 'Xác Nhận Thanh Toán' }).click();
   await expect(page.getByRole('heading', { name: 'Thanh toán thành công!' })).toBeVisible();
@@ -121,9 +100,9 @@ test('Scenario 3: SAVE10 cannot be reused after checkout by the same user', asyn
   await page.getByRole('button', { name: 'Tiến hành thanh toán' }).click();
   await expect(page).toHaveURL(/\/checkout$/);
 
-  await applyCoupon(page, 'SAVE10');
+  await applyCoupon(page, SAVE10.code);
   await expect(
-    page.getByRole('paragraph').filter({ hasText: 'Bạn đã sử dụng mã này' }),
+    page.getByRole('paragraph').filter({ hasText: TEXT.couponAlreadyUsed }),
   ).toBeVisible();
 });
 

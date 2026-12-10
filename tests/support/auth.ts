@@ -1,6 +1,14 @@
 import { APIRequestContext, Page } from '@playwright/test';
 
-const API = 'http://localhost:3000';
+import { API_URL } from '../data/test-data';
+
+let emailSequence = 0;
+
+/** Build a unique throwaway email so shared accounts are never reused. */
+export function uniqueEmail(prefix: string): string {
+  emailSequence += 1;
+  return `${prefix}-${Date.now()}-${emailSequence}-${Math.floor(Math.random() * 1e6)}@example.com`;
+}
 
 interface Credentials {
   email: string;
@@ -23,14 +31,14 @@ interface RegisterResponse {
 
 /** Log in through the API and return { token, user }. Faster and more stable than the UI. */
 export async function loginViaAPI(request: APIRequestContext, { email, password }: Credentials): Promise<AuthResponse> {
-  const res = await request.post(`${API}/api/login`, { data: { email, password } });
+  const res = await request.post(`${API_URL}/api/login`, { data: { email, password } });
   if (!res.ok()) throw new Error(`API login failed: ${res.status()} ${await res.text()}`);
   return res.json();
 }
 
 /** Register a throwaway user through the API. Used to avoid locking shared accounts. */
 export async function registerViaAPI(request: APIRequestContext, { name = 'Probe User', email, password }: RegisterData): Promise<RegisterResponse> {
-  const res = await request.post(`${API}/api/register`, { data: { name, email, password } });
+  const res = await request.post(`${API_URL}/api/register`, { data: { name, email, password } });
   if (!res.ok()) throw new Error(`API register failed: ${res.status()} ${await res.text()}`);
   return res.json();
 }

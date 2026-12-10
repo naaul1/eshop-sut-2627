@@ -1,0 +1,9 @@
+{
+  "defaultPassword": "Test1234!",
+  "invalidPassword": "InvalidPassword",
+  "invalidEmail": "invalid-email",
+  "admin": {
+    "email": "admin@eshop.com",
+    "password": "Admin123!"
+  }
+}

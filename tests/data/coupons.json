@@ -1,24 +1,36 @@
 [
-    {
+  {
     "name": "SAVE10 reduces an eligible order by 10%",
     "code": "SAVE10",
+    "type": "percent",
+    "value": 10,
+    "minOrderAmount": 300000,
     "expectedMessage": "Áp dụng thành công",
     "expectedTotal": 32400000
-    },
-    {
+  },
+  {
     "name": "BIGBUY reduces an ineligible order by 50000",
     "code": "BIGBUY",
+    "type": "fixed",
+    "value": 50000,
+    "minOrderAmount": 500000,
     "expectedMessage": "Áp dụng thành công",
     "expectedTotal": 35950000
-    },
-    {
+  },
+  {
     "name": "EXPIRED is rejected",
     "code": "EXPIRED",
+    "type": "percent",
+    "value": 20,
+    "minOrderAmount": 100000,
     "expectedMessage": "Mã giảm giá đã hết hạn"
-    },
-    {
+  },
+  {
     "name": "an unknown coupon is rejected",
     "code": "NO_SUCH_COUPON",
+    "type": "unknown",
+    "value": 0,
+    "minOrderAmount": 0,
     "expectedMessage": "Mã giảm giá không tồn tại"
-    }
+  }
 ]

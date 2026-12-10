@@ -5,19 +5,23 @@
  * on purpose; never quarantined with test.fail().
  */
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
-import { loginViaAPI, registerViaAPI, seedAuthToken } from '../support/auth';
-import { applyApiThrottle } from '../support/throttle';
+import { loginViaAPI, registerViaAPI, seedAuthToken, uniqueEmail } from '../support/auth';
+import { applyThrottleFromEnv } from '../support/throttle';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
+import {
+  API_URL,
+  DEFAULT_PASSWORD,
+  IPHONE,
+  SHIPPING_ADDRESS,
+  TAMPERED_TOTAL,
+} from '../data/test-data';
 
-const API = 'http://localhost:3000';
-const PRODUCT = 'iPhone 15 Pro Max';
-const PRICE = 30000000;
-const PASSWORD = 'Test1234!';
+const PRODUCT = IPHONE.name;
+const PRICE = IPHONE.price;
 
 test.beforeEach(async ({ page }) => {
-  const delay = Number(process.env.THROTTLE_MS || 0);
-  if (delay > 0) await applyApiThrottle(page, delay);
+  await applyThrottleFromEnv(page);
 });
 
 /**
@@ -26,9 +30,9 @@ test.beforeEach(async ({ page }) => {
  * can leave it locked and break every valid-login test (AGENTS.md).
  */
 async function createUser(request: APIRequestContext): Promise<{ token: string; user: { id: number } }> {
-  const email = `checkout-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-  await registerViaAPI(request, { name: 'Checkout User', email, password: PASSWORD });
-  return loginViaAPI(request, { email, password: PASSWORD });
+  const email = uniqueEmail('checkout');
+  await registerViaAPI(request, { name: 'Checkout User', email, password: DEFAULT_PASSWORD });
+  return loginViaAPI(request, { email, password: DEFAULT_PASSWORD });
 }
 
 /** Register + log in a throwaway user, then seed the JWT for the UI. */
@@ -59,7 +63,7 @@ test('Test 1: User places an order that the backend stores correctly (happy path
     const api = { headers: { Authorization: `Bearer ${token}` } };
 
     // State-delta pattern: robust against orders created by teammates on the shared SUT.
-    const before = await (await request.get(`${API}/api/orders/my-orders`, api)).json();
+    const before = await (await request.get(`${API_URL}/api/orders/my-orders`, api)).json();
     const beforeIds = new Set(before.map((o: { id: number }) => o.id));
 
     await addProductAndOpenCheckout(page);
@@ -72,7 +76,7 @@ test('Test 1: User places an order that the backend stores correctly (happy path
     await checkout.confirm();
     await expect(checkout.successHeading).toBeVisible();
 
-    const after = await (await request.get(`${API}/api/orders/my-orders`, api)).json();
+    const after = await (await request.get(`${API_URL}/api/orders/my-orders`, api)).json();
     const created = after.find((o: { id: number }) => !beforeIds.has(o.id));
     expect(created, 'a new order must be visible in /api/orders/my-orders').toBeTruthy();
     expect(created.status).toBe('pending');
@@ -137,17 +141,17 @@ test('Test 5: FIND-C3 The cart must be cleared after a successful checkout', asy
 test('Test 6: FIND-C4 Backend must ignore a client-sent total_amount', async ({ request }) => {
   // actual: /api/checkout stores whatever the client sends
   const { token } = await createUser(request);
-  const res = await request.post(`${API}/api/checkout`, {
+  const res = await request.post(`${API_URL}/api/checkout`, {
     headers: { Authorization: `Bearer ${token}` },
     data: {
-      items: [{ id: 1, name: PRODUCT, price: 30000000, quantity: 1 }],
-      total_amount: 1,
-      shipping_address: 'x',
+      items: [{ id: IPHONE.id, name: PRODUCT, price: PRICE, quantity: 1 }],
+      total_amount: TAMPERED_TOTAL,
+      shipping_address: SHIPPING_ADDRESS,
     },
   });
   const { orderId } = await res.json();
-  const order = await (await request.get(`${API}/api/orders/${orderId}`)).json();
-  await expect.soft(order.total_amount).not.toBe(1);
+  const order = await (await request.get(`${API_URL}/api/orders/${orderId}`)).json();
+  await expect.soft(order.total_amount).not.toBe(TAMPERED_TOTAL);
 });
 
 test('Test 7: FIND-C5 The checkout page must have exactly one <h1>', async ({

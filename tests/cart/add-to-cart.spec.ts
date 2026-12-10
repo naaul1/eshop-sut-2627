@@ -2,10 +2,11 @@ import { test, expect } from '@playwright/test';
 import { CartPage } from '../pages/CartPage';
 import { HomePage } from '../pages/HomePage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { AIRPODS, IPHONE, formatVnd } from '../data/test-data';
 
 const PRODUCTS = {
-    iphone: { id: 1, name: 'iPhone 15 Pro Max' },
-    airpods: { id: 4, name: 'AirPods Pro 2' },
+    iphone: IPHONE,
+    airpods: AIRPODS,
 };
 
 test('Test 1: Add one product to the cart from the catalog', async ({ page }) => {
@@ -82,7 +83,7 @@ test('Test 5: FIND-B2 cart quantity controls update quantity and total', async (
     if (await increase.count() > 0 && await decrease.count() > 0) {
         await increase.click();
         await expect(row.getByRole('cell').nth(2)).toHaveText('2');
-        await expect(row.getByRole('cell').nth(3)).toContainText('60.000.000 ₫');
+        await expect(row.getByRole('cell').nth(3)).toContainText(formatVnd(IPHONE.price * 2));
 
         await decrease.click();
         await expect(row.getByRole('cell').nth(2)).toHaveText('1');

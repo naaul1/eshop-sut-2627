@@ -10,6 +10,7 @@
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed --workers=1",
+    "test:flaky": "playwright test --repeat-each=3 --retries=2",
     "report": "playwright show-report",
     "wdio": "wdio run ./wdio.conf.ts"
   },

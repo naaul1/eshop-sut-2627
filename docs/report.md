@@ -11,7 +11,7 @@
   - [Giảng viên hướng dẫn](#giảng-viên-hướng-dẫn)
 - [II. Nội dung lý thuyết](#ii-nội-dung-lý-thuyết)
   - [1. Định nghĩa và vai trò](#1-định-nghĩa-và-vai-trò)
-  - [2. Từ khóa](#2-từ-khóa)
+  - [2. Thuật ngữ](#2-thuật-ngữ)
   - [3. Quy trình thực hiện](#3-quy-trình-thực-hiện)
   - [4. Các nội dung của kiểm thử tự động](#4-các-nội-dung-của-kiểm-thử-tự-động)
     - [4.1 Locator](#41-locator)
@@ -44,6 +44,7 @@
       - [Kịch bản #1: Xem sản phẩm và thêm vào giỏ](#kịch-bản-1-xem-sản-phẩm-và-thêm-vào-giỏ)
       - [Kịch bản #2: Mua hàng và xử lý đơn](#kịch-bản-2-mua-hàng-và-xử-lý-đơn)
       - [Kịch bản #3: Ma trận coupon](#kịch-bản-3-ma-trận-coupon)
+      - [Đo flaky test](#đo-flaky-test)
   - [2. WebdriverIO](#2-webdriverio)
     - [Giới thiệu](#giới-thiệu-1)
     - [Cách cài đặt](#cách-cài-đặt-1)
@@ -101,7 +102,7 @@ So sánh nhanh giữa kiểm thử tay và kiểm thử tự động:
 
 #### 1.2 Vai trò và lợi ích
 
-Kiểm thử tự động đóng các vai trò sau:
+Kiểm thử tự động có các lợi ích chính:
 
 - **Phản hồi nhanh:** sau mỗi thay đổi mã nguồn, chạy lại bộ test trong vài phút thay vì vài ngày.
 - **Lưới an toàn hồi quy:** phát hiện tính năng cũ bị hỏng khi thêm tính năng mới, đặc biệt với các luồng thanh toán, phân quyền và tính tiền.
@@ -110,7 +111,7 @@ Kiểm thử tự động đóng các vai trò sau:
 - **Bằng chứng kiểm thử:** lưu báo cáo, ảnh chụp, video và trace để đối chiếu khi có tranh chấp hoặc kiểm toán.
 - **Hỗ trợ CI/CD:** tự động chặn một bản phát hành có lỗi nghiêm trọng trước khi lên môi trường thật.
 
-Tuy nhiên, tự động hóa là yêu cầu đầu tư. Chi phí gồm công viết ban đầu, công sửa khi giao diện đổi, hạ tầng chạy test và thời gian điều tra test fail. Lợi ích đến từ số lần chạy. Một kịch bản chỉ chạy vài lần thường không đáng tự động hóa, một kịch bản chạy hàng trăm lần trong nhiều giai đoạn của phần mềm thường chắc chắn tiết kiệm thời gian và chi phí.
+Tuy nhiên, tự động hóa cần một khoản đầu tư. Chi phí gồm công viết ban đầu, công sửa khi giao diện đổi, hạ tầng chạy test và thời gian điều tra test fail. Vì lợi ích tỉ lệ với số lần chạy, kịch bản chỉ chạy vài lần thường không đáng tự động hóa; kịch bản chạy đều trong nhiều tháng thì thường tiết kiệm hơn so với làm tay.
 
 #### 1.3 Khi nào nên và không nên tự động hóa
 
@@ -125,12 +126,12 @@ Nên tự động hóa khi:
 Không nên tự động hóa khi:
 
 - Tính năng còn thay đổi liên tục, giao diện chưa ổn định; test sẽ hỏng liên tục và tốn công sửa.
-- Kịch bản chỉ chạy một vài lần hoặc chỉ dùng một lần để kiểm tra.
+- Kịch bản chỉ chạy một vài lần hoặc dùng một lần để kiểm tra.
 - Kết quả phụ thuộc đánh giá chủ quan, ví dụ màu sắc có hài hòa hay bố cục có đẹp không.
 - Phần cần kiểm tra khó tự động, ví dụ captcha, OTP từ thiết bị thật hoặc âm thanh.
 - Chi phí viết và bảo trì lớn hơn giá trị nhận được.
 
-Một cách chọn thực dụng là chấm điểm từng luồng theo bốn tiêu chí: tần suất chạy, mức độ quan trọng với doanh thu, độ ổn định của giao diện và độ phức tạp dữ liệu. Luồng có tần suất cao, quan trọng và giao diện ổn định là ứng viên tốt nhất.
+Khi chọn luồng để tự động hóa, có thể chấm điểm theo bốn yếu tố: tần suất chạy, mức ảnh hưởng đến doanh thu, độ ổn định của giao diện và độ phức tạp dữ liệu. Luồng chạy thường xuyên, quan trọng và ít đổi giao diện nên được làm trước.
 
 #### 1.4 Vị trí trong quy trình phát triển
 
@@ -150,7 +151,7 @@ E2E nằm ở nhánh phải, gần mức kiểm thử chấp nhận và kiểm t
 
 **Dịch chuyển trái (shift-left)**
 
-Dịch chuyển trái nghĩa là đưa hoạt động kiểm thử lên sớm hơn trong quy trình: viết test cùng lúc với mã nguồn, kiểm tra yêu cầu trước khi lập trình, chạy unit test ngay trên máy lập trình viên. Lỗi phát hiện càng sớm càng rẻ. Một lỗi logic phát hiện ở unit test chỉ tốn vài phút; cùng lỗi đó lọt ra production có thể tốn nhiều ngày điều tra, sửa dữ liệu và hỗ trợ khách hàng.
+Dịch chuyển trái là đưa kiểm thử lên sớm hơn: viết test cùng lúc với mã nguồn, kiểm tra yêu cầu trước khi lập trình, chạy unit test ngay trên máy. Lỗi càng phát hiện muộn càng tốn kém. Một lỗi logic ở unit test chỉ tốn vài phút, nhưng nếu lọt ra production có thể mất nhiều ngày điều tra và sửa dữ liệu.
 
 **Kim tự tháp kiểm thử**
 
@@ -162,11 +163,11 @@ Kim tự tháp kiểm thử do Mike Cohn giới thiệu trong cuốn *Succeeding
 | Integration | Vừa phải | Trung bình | Trung bình | Vài module, API, cơ sở dữ liệu | API checkout ghi đơn vào cơ sở dữ liệu |
 | E2E | Ít nhất | Chậm nhất | Cao nhất | Một luồng người dùng hoàn chỉnh | Đăng nhập, thêm vào giỏ, áp coupon, thanh toán |
 
-Nên làm tầng dưới trước. Nếu bỏ qua unit test, lỗi bị phát hiện muộn, test E2E chạy lâu và phải sửa lại từ module. Nếu chỉ viết E2E, bộ test sẽ chậm, dễ flaky và khó chỉ ra nguyên nhân.
+Nên xây tầng dưới trước. Bỏ qua unit test thì lỗi bị phát hiện muộn và phải sửa từ tầng thấp. Chỉ viết E2E thì bộ test chậm, dễ flaky và khó chỉ ra nguyên nhân.
 
-Hình dạng ngược lại là **ice cream cone**: rất nhiều test E2E, ít test đơn vị. Đây là anti-pattern vì bộ test chậm, tốn tài nguyên, hay fail do môi trường và khó bảo trì.
+Mô hình ngược lại là **ice cream cone**: rất nhiều test E2E, ít test đơn vị. Đây là anti-pattern vì bộ test chậm, tốn tài nguyên, hay fail do môi trường và khó bảo trì.
 
-Trong những năm gần đây, một số nhóm dùng **testing trophy** cho ứng dụng frontend, do Kent C. Dodds đề xuất: chú trọng test tích hợp nhiều hơn, vẫn giữ unit test cho logic phức tạp và một ít E2E cho luồng sống còn. Cách gọi có thể khác, nhưng nguyên tắc chung vẫn là cân bằng giữa độ tin cậy, tốc độ và chi phí.
+Một số nhóm phát triển frontend dùng **testing trophy** (Kent C. Dodds đề xuất): tăng test tích hợp, giữ unit test cho logic phức tạp và chỉ dùng một ít E2E cho luồng sống còn. Tên gọi có thể khác, nhưng ý chung vẫn là cân bằng độ tin cậy, tốc độ và chi phí.
 
 Với EShop, chiến lược hợp lý là:
 
@@ -188,18 +189,18 @@ Với EShop, chiến lược hợp lý là:
 | Quản lý dữ liệu test | Sinh, cấp phát và dọn dẹp dữ liệu | File JSON, factory, API seed |
 | Hạ tầng CI | Chạy test tự động, lưu bằng chứng, chặn phát hành | GitHub Actions, GitLab CI, Jenkins |
 
-Hiểu các thành phần này giúp chọn công cụ đúng. Một công cụ có thể gộp nhiều thành phần, ví dụ Playwright vừa là test runner, vừa có assertion, fixture và reporter. Công cụ khác có thể cần ghép nhiều thư viện, ví dụ Selenium chỉ lo phần điều khiển trình duyệt còn test runner và assertion phải dùng thư viện ngoài.
+Hiểu các thành phần này giúp chọn công cụ. Playwright gộp sẵn test runner, assertion, fixture và reporter. Selenium chỉ điều khiển trình duyệt, còn test runner và assertion phải dùng thư viện ngoài.
 
 #### 1.6 Giới hạn của kiểm thử tự động
 
-- Không đánh giá được cảm nhận thị giác, bố cục, màu sắc và trải nghiệm người dùng một cách toàn diện.
+- Không đánh giá được bố cục, màu sắc và trải nghiệm người dùng một cách toàn diện.
 - Không tìm được lỗi nằm ngoài kịch bản đã viết; kiểm thử khám phá vẫn cần con người.
 - Không tự hiểu yêu cầu nghiệp vụ; nếu oracle viết sai, test vẫn pass và tạo cảm giác an toàn giả.
 - Dễ flaky nếu môi trường, dữ liệu hoặc thời gian chờ không được kiểm soát.
 - Chi phí bảo trì tăng nhanh khi giao diện hoặc yêu cầu thay đổi liên tục.
 - Phụ thuộc kỹ năng của người viết test; test kém chất lượng có thể còn tệ hơn không có test.
 
-Công cụ có AI có thể gợi ý locator, sinh bản nháp test hoặc chỉ ra test hay fail. Tuy vậy, AI không thay thế người viết oracle. Nếu assertion sai, test vẫn xanh và càng nguy hiểm vì tạo cảm giác đã được kiểm tra. Vì vậy mọi test do AI sinh ra đều phải được đọc lại, chạy thử và đối chiếu với yêu cầu.
+Công cụ AI có thể gợi ý locator, sinh bản nháp test hoặc chỉ ra test hay fail. Tuy vậy, AI không thay thế người viết oracle. Nếu assertion sai, test vẫn xanh, nguy hiểm hơn vì tạo cảm giác đã kiểm tra xong. Vì vậy mọi test do AI sinh ra đều phải được đọc lại, chạy thử và đối chiếu với yêu cầu.
 
 ### 2. Thuật ngữ
 
@@ -207,7 +208,7 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 
 **Nhóm nền tảng web**
 
-| # | Từ khóa | Giải thích | Ví dụ |
+| # | Thuật ngữ | Giải thích | Ví dụ |
 |---|---|---|---|
 | 1 | DOM | Cấu trúc cây biểu diễn trang web. Mọi thao tác tự động đều dựa trên việc tìm và tương tác với các node trong cây này. | `div > form > input` |
 | 2 | Selector | Chuỗi mô tả cách tìm phần tử, thường bằng CSS hoặc XPath. Selector là một cách viết locator. | `.product-card`, `//button[1]` |
@@ -218,7 +219,7 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 
 **Nhóm cơ chế chạy test**
 
-| # | Từ khóa | Giải thích | Ví dụ |
+| # | Thuật ngữ | Giải thích | Ví dụ |
 |---|---|---|---|
 | 7 | Test runner | Chương trình phát hiện, chạy và tổng hợp kết quả test. | `npx playwright test` |
 | 8 | Test suite | Tập hợp nhiều test case được chạy cùng nhau. | Toàn bộ thư mục `tests/` |
@@ -238,7 +239,7 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 
 **Nhóm thiết kế và dữ liệu**
 
-| # | Từ khóa | Giải thích | Ví dụ |
+| # | Thuật ngữ | Giải thích | Ví dụ |
 |---|---|---|---|
 | 22 | Test data | Dữ liệu chuẩn bị sẵn để chạy test. | Tài khoản mẫu, sản phẩm mẫu, coupon |
 | 23 | Data-driven testing | Một luồng test chạy lặp với bảng dữ liệu nhiều dòng, mỗi dòng là một case. | Mỗi dòng dữ liệu sinh ra một test |
@@ -248,7 +249,7 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 
 **Nhóm chất lượng test**
 
-| # | Từ khóa | Giải thích | Ví dụ |
+| # | Thuật ngữ | Giải thích | Ví dụ |
 |---|---|---|---|
 | 27 | Flaky test | Test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu, thường do thời gian chờ, dữ liệu dùng chung hoặc môi trường không ổn định. | Test pass 7/10 lần |
 | 28 | Quarantine | Tách test flaky khỏi đường chạy chính, theo dõi riêng và sửa dần để không chặn phát hành. | Chuyển test vào nhóm `@quarantine` |
@@ -260,41 +261,23 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 
 Quy trình dưới đây gồm chín bước. Trong thực tế các bước lặp lại và chồng lên nhau, không nhất thiết đi tuần tự một lần rồi thôi.
 
-1. **Xác định luồng cốt lõi.** Chọn việc lặp lại nhiều, ít thay đổi và quan trọng với người dùng như đăng nhập, tìm kiếm, giỏ hàng, thanh toán hoặc quản trị. Không cố tự động hóa mọi ngóc ngách vì thời gian chạy và chi phí bảo trì sẽ tăng nhanh. Chức năng mới làm lần đầu nên kiểm thử tay trước để hiểu hành vi, sau đó mới viết test tự động.
+1. **Xác định luồng cốt lõi.** Chọn việc lặp lại nhiều, ít thay đổi và quan trọng với người dùng như đăng nhập, tìm kiếm, giỏ hàng, thanh toán hoặc quản trị. Không cố tự động hóa mọi ngóc ngách vì thời gian chạy và chi phí bảo trì sẽ tăng nhanh. Chức năng mới làm lần đầu nên kiểm thử tay trước để hiểu hành vi, sau đó mới viết test tự động. Kết quả của bước này là danh sách luồng ưu tiên, gắn với mã yêu cầu chức năng và mức rủi ro.
 
-   Sản phẩm đầu ra: danh sách luồng ưu tiên, gắn với mã yêu cầu chức năng và mức rủi ro.
+2. **Chọn công cụ và công nghệ.** Dựa trên phí bản quyền, độ khó, mức phù hợp với hệ thống, ngôn ngữ của nhóm, khả năng gỡ lỗi và tích hợp CI. Nên thử nghiệm nhỏ trên chính ứng dụng thay vì chọn theo quảng cáo. Với EShop, Playwright phù hợp vì ứng dụng là web React, backend Express và cần nhiều phiên đăng nhập độc lập. Quyết định công cụ và lý do nên được ghi lại trong tài liệu nhóm.
 
-2. **Chọn công cụ và công nghệ.** Dựa trên phí bản quyền, độ khó, mức phù hợp với hệ thống, ngôn ngữ của nhóm, khả năng gỡ lỗi và tích hợp CI. Nên làm một thử nghiệm nhỏ (proof of concept) trên chính ứng dụng thay vì chọn theo quảng cáo. Với EShop, Playwright phù hợp vì ứng dụng là web React, backend Express và cần nhiều phiên đăng nhập độc lập.
+3. **Thiết kế kịch bản test.** Viết test case rõ ràng từ yêu cầu, dùng các kỹ thuật như phân vùng tương đương, giá trị biên, bảng quyết định hoặc chuyển trạng thái. E2E chỉ chọn vài case tiêu biểu, không phủ mọi giá trị. Mỗi case cần có mã, điều kiện đầu vào, các bước, kết quả mong đợi và mức ưu tiên. Đầu ra là bảng test case có thể truy vết về yêu cầu.
 
-   Sản phẩm đầu ra: quyết định công cụ kèm lý do, ghi lại trong tài liệu nhóm.
+4. **Thiết kế khung test.** Tách thư mục test, page object, dữ liệu, fixture và tiện ích. Quản lý secret và token riêng, không đưa vào mã nguồn. Cấu hình môi trường, timeout, trình duyệt và reporter ngay từ đầu để tránh sửa rải rác về sau. Kết quả là bộ khung thư mục, cấu hình chạy và quy ước đặt tên.
 
-3. **Thiết kế kịch bản test.** Viết test case rõ ràng từ yêu cầu, dùng các kỹ thuật như phân vùng tương đương, giá trị biên, bảng quyết định hoặc chuyển trạng thái. E2E chỉ chọn vài case tiêu biểu, không phủ mọi giá trị. Mỗi case cần có mã, điều kiện đầu vào, các bước, kết quả mong đợi và mức ưu tiên.
+5. **Viết script.** Thực hiện theo thứ tự: mở trang, tìm phần tử bằng locator, thao tác, chờ đúng trạng thái, kiểm tra bằng assertion. Có thể dùng record and playback để tạo bản nháp, nhưng phải rút gọn, đổi sang locator theo vai trò và thêm assertion trước khi dùng chính thức. Không dùng thời gian chờ cố định nếu có thể chờ theo điều kiện. Đầu ra là file spec chạy được, đọc như một kịch bản nghiệp vụ.
 
-   Sản phẩm đầu ra: bảng test case có thể truy vết về yêu cầu.
+6. **Chạy test.** Chạy local để sửa lỗi, sau đó chạy headless và chạy song song. Khi fail, xem screenshot, video, trace và log để tìm nguyên nhân. Phân loại lỗi thành lỗi sản phẩm, lỗi test, lỗi dữ liệu hoặc lỗi môi trường trước khi sửa. Kết quả là báo cáo chạy và danh sách lỗi đã phân loại.
 
-4. **Thiết kế khung test.** Tách thư mục test, page object, dữ liệu, fixture và tiện ích. Quản lý secret và token riêng, không đưa vào mã nguồn. Cấu hình môi trường, timeout, trình duyệt và reporter ngay từ đầu để tránh sửa rải rác về sau.
+7. **Báo cáo.** Ghi các bước tái hiện, đính kèm bằng chứng, tổng hợp tỷ lệ pass/fail, thời gian chạy và xu hướng theo thời gian. Báo cáo tốt phải trả lời được: lỗi gì, ở đâu, tái hiện thế nào, ảnh hưởng đến yêu cầu nào. Báo cáo phải đủ rõ để người ngoài nhóm đọc hiểu.
 
-   Sản phẩm đầu ra: bộ khung thư mục, cấu hình chạy và quy ước đặt tên.
+8. **Tích hợp CI/CD.** Chạy test khi có pull request, khi merge hoặc theo lịch. Lỗi ở luồng quan trọng nên chặn triển khai. Cấu hình lưu báo cáo và trace làm artifact, dùng cache trình duyệt và chia shard khi bộ test lớn. Kết quả là pipeline chạy tự động, có cổng chất lượng rõ ràng.
 
-5. **Viết script.** Thực hiện theo thứ tự: mở trang, tìm phần tử bằng locator, thao tác, chờ đúng trạng thái, kiểm tra bằng assertion. Có thể dùng record and playback để tạo bản nháp, nhưng phải rút gọn, đổi sang locator theo vai trò và thêm assertion trước khi dùng chính thức. Không dùng thời gian chờ cố định nếu có thể chờ theo điều kiện.
-
-   Sản phẩm đầu ra: file spec chạy được, đọc được như một kịch bản nghiệp vụ.
-
-6. **Chạy test.** Chạy local để sửa lỗi, sau đó chạy headless và chạy song song. Khi fail, xem screenshot, video, trace và log để tìm nguyên nhân. Phân loại lỗi thành lỗi sản phẩm, lỗi test, lỗi dữ liệu hoặc lỗi môi trường trước khi sửa.
-
-   Sản phẩm đầu ra: báo cáo chạy, danh sách lỗi đã phân loại.
-
-7. **Báo cáo.** Ghi các bước tái hiện, đính kèm bằng chứng, tổng hợp tỷ lệ pass/fail, thời gian chạy và xu hướng theo thời gian. Báo cáo tốt phải trả lời được: lỗi gì, ở đâu, tái hiện thế nào, ảnh hưởng đến yêu cầu nào.
-
-   Sản phẩm đầu ra: báo cáo kiểm thử có thể đọc bởi người ngoài nhóm.
-
-8. **Tích hợp CI/CD.** Chạy test khi có pull request, khi merge hoặc theo lịch. Lỗi ở luồng quan trọng nên chặn triển khai. Cấu hình lưu báo cáo và trace làm artifact, dùng cache trình duyệt và chia shard khi bộ test lớn.
-
-   Sản phẩm đầu ra: pipeline chạy tự động, có cổng chất lượng rõ ràng.
-
-9. **Bảo trì.** Khi giao diện đổi, sửa locator và page object trước, chỉ viết lại test khi luồng nghiệp vụ thay đổi. Theo dõi test flaky, xóa test lỗi thời, cập nhật dữ liệu và review test như review mã nguồn.
-
-   Sản phẩm đầu ra: nhật ký bảo trì và tỷ lệ flaky được theo dõi.
+9. **Bảo trì.** Khi giao diện đổi, sửa locator và page object trước, chỉ viết lại test khi luồng nghiệp vụ thay đổi. Theo dõi test flaky, xóa test lỗi thời, cập nhật dữ liệu và review test như review mã nguồn. Cần giữ nhật ký bảo trì và theo dõi tỷ lệ flaky.
 
 Bảng tóm tắt:
 
@@ -318,7 +301,7 @@ Phần này trình bày các khái niệm dùng chung cho nhiều công cụ. Pl
 
 Locator là công thức tìm phần tử, không phải bản thân phần tử. Mỗi lần thao tác, công cụ mới dùng công thức đó để tìm lại phần tử trên trang. Cách làm này tránh lỗi tham chiếu đến phần tử đã bị thay thế sau khi trang tải lại hoặc danh sách được vẽ lại.
 
-Ví dụ, thay vì lưu một đối tượng nút rồi bấm, ta lưu câu "tìm nút có tên Thanh toán" và mỗi lần bấm mới đi tìm. Nếu giao diện đổi vị trí nhưng tên nút vẫn giữ, test vẫn chạy đúng.
+Ví dụ, thay vì lưu một đối tượng nút rồi bấm, ta lưu câu "tìm nút có tên Thanh toán" và mỗi lần bấm mới đi tìm. Nếu giao diện đổi vị trí nhưng tên nút vẫn giữ nguyên, test vẫn chạy đúng.
 
 Các cách tìm phần tử thường gặp:
 
@@ -339,9 +322,9 @@ Thứ tự ưu tiên:
 4. Tìm theo thuộc tính dành riêng cho test như `data-testid`.
 5. Tìm bằng CSS hoặc XPath, chỉ dùng khi các cách trên không đủ.
 
-Lý do của thứ tự này là locator theo vai trò và tên bám vào thứ người dùng thực sự thấy. Khi lập trình viên đổi class CSS, thêm một lớp bọc hoặc sắp xếp lại DOM, locator theo vai trò vẫn đúng. Ngược lại, XPath tuyệt đối như `/html/body/div[3]/div[2]/button` sẽ hỏng ngay khi bố cục thay đổi.
+Thứ tự này ưu tiên những gì người dùng thực sự thấy. Khi lập trình viên đổi class CSS, thêm một lớp bọc hoặc sắp xếp lại DOM, locator theo vai trò vẫn đúng. Ngược lại, XPath tuyệt đối như `/html/body/div[3]/div[2]/button` sẽ hỏng ngay khi bố cục thay đổi.
 
-Một locator tốt cần đủ ba tính chất:
+Một locator tốt cần có ba tính chất:
 
 - **Duy nhất:** chỉ khớp đúng phần tử cần thao tác. Nếu khớp nhiều, dùng `filter`, `nth` hoặc thu hẹp theo vùng chứa.
 - **Ổn định:** không dựa vào class sinh tự động, id ngẫu nhiên, thứ tự cột hoặc văn bản thay đổi theo ngôn ngữ.
@@ -366,7 +349,7 @@ Các lỗi thường gặp:
 | `text=30.000.000 ₫` | Kiểm tra theo `data-testid` hoặc regex | Giá và định dạng tiền có thể đổi |
 | `nth(0)` khi có thể lọc theo tên | `filter({ hasText: '...' })` | Thứ tự phần tử có thể đổi |
 
-Với SUT có lỗi giao diện, đôi khi phải dùng locator đặc thù. Ba trường hợp trong EShop:
+SUT có vài lỗi giao diện nên repo phải dùng locator đặc thù:
 
 - Ô đăng nhập không gắn nhãn với input, nên phải dùng `getByRole('textbox')` và `input[type="password"]`.
 - Thẻ sản phẩm là phần tử cha của tiêu đề cấp hai, nên phải đi từ `heading` lên cha bằng `locator('..')`.
@@ -411,11 +394,11 @@ Quy ước nên giữ:
 - Assertion đặt trong test, không đặt trong page object.
 - Không nhồi dữ liệu test vào page object.
 - Không tạo một class quá lớn cho toàn bộ ứng dụng.
-- Hàm thao tác nên trả về kết quả có nghĩa hoặc chờ trạng thái cần thiết, không trả về chi tiết DOM.
+- Hàm thao tác nên chờ trạng thái cần thiết; không trả về chi tiết DOM.
 
 Trong EShop, `tests/pages` chứa các page object như `LoginPage`, `HomePage`, `CartPage`, `ProductDetailPage` và `CheckoutPage`. Mỗi class chỉ giữ locator và thao tác của trang đó.
 
-POM có lợi và có giá:
+Ưu và nhược điểm của POM:
 
 | Ưu điểm | Hạn chế |
 |---|---|
@@ -442,7 +425,7 @@ Vòng đời cơ bản:
 2. Chạy test.
 3. Dọn dẹp: đóng context, xóa user, xóa đơn, giải phóng file tạm.
 
-Điểm quan trọng là bước dọn dẹp vẫn phải chạy khi test fail. Nếu không, dữ liệu rác sẽ tích lũy và làm hỏng các lần chạy sau.
+Bước dọn dẹp vẫn phải chạy khi test fail. Nếu không, dữ liệu rác sẽ tích lũy và làm hỏng các lần chạy sau.
 
 Có hai loại thường gặp:
 
@@ -458,7 +441,7 @@ Phạm vi của fixture:
 | Mỗi worker | Dùng chung cho các test trong một worker | Kết nối, cấu hình |
 | Toàn bộ lần chạy | Tạo một lần cho cả suite | Server, database, tài khoản admin |
 
-Fixture tốt phải có thời gian sống rõ ràng. Dữ liệu dùng chung cho cả bộ test khác với dữ liệu chỉ dùng trong một test. Nếu fixture không dọn dẹp, test sau có thể fail vì dữ liệu cũ.
+Fixture tốt có thời gian sống rõ ràng. Dữ liệu dùng cho cả bộ test và dữ liệu chỉ dùng trong một test cần được dọn đúng lúc; nếu không, test sau có thể fail vì dữ liệu cũ.
 
 Ví dụ fixture tạo user riêng:
 
@@ -472,7 +455,7 @@ export const test = base.extend<{ user: TestUser }>({
 });
 ```
 
-Trong test, chỉ cần khai báo `async ({ page, user })` là đã có user sạch. Cách này nhanh hơn thao tác form và tránh dùng chung tài khoản, vốn có thể bị khóa sau vài lần đăng nhập sai.
+Trong test, khai báo `async ({ page, user })` là có ngay user sạch. Cách này nhanh hơn thao tác form và tránh dùng chung tài khoản, vốn có thể bị khóa sau vài lần đăng nhập sai.
 
 Các lỗi thường gặp với fixture:
 
@@ -496,7 +479,7 @@ Ví dụ với coupon:
 | Dùng lại mã quá số lần | Bị từ chối |
 | Checkout khi chưa đăng nhập | Bị chặn hoặc chuyển đến đăng nhập |
 
-Cách viết thường thấy là lặp qua mảng case:
+Cách viết phổ biến là lặp qua mảng case:
 
 ```ts
 for (const couponCase of COUPON_CASES) {
@@ -545,7 +528,7 @@ Có hai loại assertion:
 - **Hard assertion:** fail ngay khi điều kiện sai, các bước sau không chạy.
 - **Soft assertion:** ghi nhận lỗi rồi tiếp tục, cuối test tổng hợp tất cả lỗi. Phù hợp khi muốn kiểm tra nhiều điểm trên cùng một màn hình.
 
-Đồng bộ là bài toán khó nhất của web automation. Trang web tải bất đồng bộ: HTML có trước, dữ liệu API đến sau, animation chạy thêm vài trăm mili giây, ảnh tải dần. Nếu script thao tác quá sớm, phần tử chưa sẵn sàng và test fail dù sản phẩm không sai.
+Đồng bộ là một trong những phần dễ gây lỗi nhất khi viết web automation. Trang web tải bất đồng bộ: HTML có trước, dữ liệu API đến sau, animation chạy thêm vài trăm mili giây, ảnh tải dần. Nếu script thao tác quá sớm, phần tử chưa sẵn sàng và test fail dù sản phẩm không sai.
 
 Các cách chờ:
 
@@ -584,7 +567,7 @@ expect(await page.getByText('Chào').isVisible()).toBe(true);
 await expect(page.getByText('Chào')).toBeVisible();
 ```
 
-Thứ tự timeout cần nắm:
+Các loại timeout cần phân biệt:
 
 | Loại timeout | Ý nghĩa |
 |---|---|
@@ -601,9 +584,9 @@ Assertion nên kiểm tra hành vi người dùng thấy. Ba câu hỏi để vi
 
 #### 4.6 Flaky test
 
-Flaky test là test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu. Đây là vấn đề tốn kém nhất của bộ test tự động vì nó làm mất niềm tin vào kết quả. Khi test fail, người ta không biết đó là lỗi sản phẩm hay chỉ là nhiễu.
+Flaky test là test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu. Nó làm mất niềm tin vào kết quả: khi test fail, không ai biết đó là lỗi sản phẩm hay chỉ là nhiễu. Vì vậy flaky là một trong những vấn đề tốn kém nhất của bộ test tự động.
 
-Quy mô vấn đề không nhỏ. Google từng công bố vào năm 2016 rằng khoảng 16% test của họ có mức độ flaky, khoảng 84% các lần chuyển từ pass sang fail liên quan đến test flaky, và họ dùng 2% đến 16% tài nguyên CI để chạy lại các test này. Vì vậy flaky không phải chuyện nhỏ của riêng một nhóm.
+Năm 2016, Google công bố khoảng 16% test của họ có mức độ flaky, khoảng 84% các lần chuyển từ pass sang fail liên quan đến test flaky, và họ dùng 2% đến 16% tài nguyên CI để chạy lại các test này. Flaky vì thế không phải chuyện riêng của một nhóm.
 
 Nguyên nhân thường gặp:
 
@@ -646,7 +629,7 @@ Với test flaky đã biết, có thể đưa vào **quarantine**: tách khỏi 
 
 #### 4.7 Cô lập test và vòng đời dữ liệu
 
-Test độc lập là test có thể chạy một mình, chạy theo thứ tự bất kỳ và cho cùng kết quả. Đây là điều kiện để chạy song song, chạy lại một test và gỡ lỗi.
+Test độc lập là test có thể chạy một mình, chạy theo thứ tự bất kỳ và cho cùng kết quả. Nhờ đó có thể chạy song song, chạy lại một test và gỡ lỗi.
 
 Các nguồn gây phụ thuộc thường gặp:
 
@@ -661,8 +644,8 @@ Vòng đời dữ liệu nên rõ ràng:
 | Giai đoạn | Việc cần làm | Ví dụ |
 |---|---|---|
 | Tạo | Sinh dữ liệu duy nhất trước test | Email có timestamp và số ngẫu nhiên |
-| Dùng | Chỉ test hiện tại dùng dữ liệu đó | Một user cho một luồng checkout |
-| Dọn | Xóa hoặc đánh dấu sau test | Xóa user, hủy đơn, trả coupon |
+| Dùng | Chỉ test hiện tại dùng dữ liệu đó | Mỗi luồng checkout dùng một user riêng |
+| Dọn | Xóa hoặc đánh dấu sau test | Xóa user, hủy đơn, hoàn lượt coupon |
 
 Với dữ liệu đăng nhập, có hai cách:
 
@@ -708,7 +691,7 @@ Phân loại lỗi trước khi sửa:
 
 #### 4.9 Tích hợp CI/CD
 
-CI/CD giúp test tự chạy mà không cần ai nhớ. Một pipeline hợp lý chia test theo mức độ nhanh chậm:
+CI/CD giúp test chạy tự động sau mỗi thay đổi. Một pipeline hợp lý chia test theo tốc độ:
 
 | Giai đoạn | Khi nào chạy | Phạm vi | Mục tiêu |
 |---|---|---|---|
@@ -738,7 +721,7 @@ E2E chỉ nên chọn ít case nhưng đại diện cho rủi ro. Các kỹ thu�
 
 | Kỹ thuật | Cách làm | Ví dụ EShop |
 |---|---|---|
-| Phân vùng tương đương | Chia dữ liệu thành nhóm có cùng hành vi, chọn một đại diện mỗi nhóm | Mật khẩu đúng, sai, rỗng |
+| Phân vùng tương đương | Chia dữ liệu thành nhóm có cùng hành vi, chọn một đại diện mỗi nhóm | Mật khẩu đúng, sai, để trống |
 | Giá trị biên | Kiểm tra sát ngưỡng | Đơn 499.999 ₫, 500.000 ₫, 500.001 ₫ |
 | Bảng quyết định | Liệt kê tổ hợp điều kiện và hành động | Coupon hợp lệ, hết hạn, dưới ngưỡng, hết lượt |
 | Chuyển trạng thái | Kiểm tra trạng thái hợp lệ và chuyển bị cấm | Đơn đã giao không được hủy |
@@ -821,7 +804,7 @@ Một số mùi test thường gặp:
 
 #### 5.1 Tiêu chí khảo sát
 
-Để so sánh công cụ một cách công bằng, nhóm dùng các tiêu chí sau:
+Nhóm dùng các tiêu chí sau để so sánh công cụ:
 
 | Tiêu chí | Câu hỏi |
 |---|---|
@@ -858,7 +841,7 @@ Không có công cụ nào đứng đầu mọi tiêu chí. Cách chọn phù h�
 
 | Công cụ | Điểm yếu chính |
 |---|---|
-| Playwright | Không hỗ trợ mobile native; hệ sinh thái AI phải ghép qua công cụ ngoài |
+| Playwright | Không hỗ trợ mobile native; muốn dùng AI phải ghép qua công cụ ngoài |
 | Selenium 4 | Phải tự xử lý chờ và hạ tầng; độ ổn định phụ thuộc người viết |
 | Cypress | Chạy trong trình duyệt theo kiến trúc riêng; đa tab và đa origin phức tạp hơn; không hỗ trợ mobile native |
 | WebdriverIO | Cấu hình và tổ chức file phức tạp hơn; một số cơ chế như auto-wait và context phải tự xử lý |
@@ -884,7 +867,7 @@ Không có công cụ nào đứng đầu mọi tiêu chí. Cách chọn phù h�
 
 #### 5.6 Kết luận khảo sát
 
-Với mục tiêu của EShop là kiểm thử ba luồng web trên trình duyệt thật, cần nhiều phiên đăng nhập độc lập và cần can thiệp vào request, Playwright là lựa chọn phù hợp nhất. WebdriverIO là lựa chọn thay thế tốt nếu nhóm muốn mở rộng sang mobile native hoặc đã quen hệ sinh thái WebDriver. Các công cụ low-code như Mabl và Testim AI hữu ích khi nhóm thiếu người viết mã hoặc cần visual test, nhưng chi phí bản quyền và mức độ kiểm soát là rào cản với bài seminar của sinh viên.
+EShop cần kiểm thử ba luồng web trên trình duyệt thật, dùng nhiều phiên đăng nhập độc lập và có lúc phải can thiệp vào request. Playwright đáp ứng các yêu cầu này nên là lựa chọn chính. WebdriverIO phù hợp nếu nhóm muốn mở rộng sang mobile native hoặc đã quen hệ sinh thái WebDriver. Mabl và Testim AI hữu ích khi thiếu người viết mã hoặc cần visual test, nhưng chi phí bản quyền và mức độ kiểm soát là rào cản với bài seminar của sinh viên.
 
 ## III. Nội dung demo
 
@@ -1263,6 +1246,25 @@ Scenario 3 là spec Playwright riêng gồm 7 test. Kết quả chạy spec này
 **Kết quả chạy:** 7 test, 5 pass và 2 fail. Các lỗi
 - **1.** UI hiển thị 360.000.000 ₫ thay vì 32.400.000 ₫.
 - **7.** Trang vẫn ở `/checkout`, không bị đẩy về login.
+
+##### Đo flaky test
+
+**Lệnh chạy:**
+
+```bash
+npm run test:flaky -- tests/auth/login.spec.ts -g "Test 1"
+npx playwright test tests/auth/login.spec.ts -g "Test 1" --repeat-each=10 --retries=0
+```
+
+**Kết quả:**
+
+- `test:flaky` chạy lặp 3 lần, retry tối đa 2 lần: 3 test, 3 pass, 0 fail, tổng 5,9 giây.
+- Chạy lặp 10 lần, không retry: 10 test, 10 pass, 0 fail, 14,2 giây cho phần test và 20,8 giây tổng.
+- Không có lần fail nào, nên tỷ lệ flaky đo được là 0%.
+
+Các lần chạy trên đều là lặp của Login Test 1, không phải test mới, nên không cộng vào 25 test ở bảng coverage.
+
+**Nhận xét:** Login Test 1 ổn định trong môi trường hiện tại. Đây chỉ là một test với 10 lần chạy, chưa đủ để kết luận cả bộ test không flaky. Các test `FIND-*` cố tình fail không được đưa vào phép đo, vì chúng fail do lỗi SUT chứ không phải flaky. Khi đo test khác, thay đường dẫn và bộ lọc `-g`; nếu muốn kiểm tra dưới mạng chậm, thêm `THROTTLE_MS=1000`.
 
 ### 2. WebdriverIO
 

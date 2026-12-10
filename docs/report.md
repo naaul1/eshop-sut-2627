@@ -1,4 +1,4 @@
-**CS423 – CSC15003 – Software Testing (AI-augmented · 2026)**
+**CS423 - CSC15003 - Software Testing (AI-augmented, 2026)**
 
 # BÁO CÁO SEMINAR
 
@@ -10,10 +10,17 @@
   - [Nhóm thực hiện](#nhóm-thực-hiện)
   - [Giảng viên hướng dẫn](#giảng-viên-hướng-dẫn)
 - [II. Nội dung lý thuyết](#ii-nội-dung-lý-thuyết)
-  - [1. Định nghĩa](#1-định-nghĩa)
-  - [2. Keywords](#2-keywords)
+  - [1. Định nghĩa và vai trò](#1-định-nghĩa-và-vai-trò)
+  - [2. Từ khóa](#2-từ-khóa)
   - [3. Quy trình thực hiện](#3-quy-trình-thực-hiện)
-  - [4. Khảo sát các công cụ](#4-khảo-sát-các-công-cụ)
+  - [4. Các nội dung của kiểm thử tự động](#4-các-nội-dung-của-kiểm-thử-tự-động)
+    - [4.1 Locator](#41-locator)
+    - [4.2 POM](#42-pom-page-object-model)
+    - [4.3 Fixture](#43-fixture)
+    - [4.4 Data-driven testing](#44-data-driven-testing)
+    - [4.5 Flaky test](#45-flaky-test)
+    - [4.6 Nguyên tắc viết test dễ bảo trì](#46-nguyên-tắc-viết-test-dễ-bảo-trì)
+  - [5. Khảo sát các công cụ](#5-khảo-sát-các-công-cụ)
     - [Danh sách](#danh-sách)
     - [Ma trận so sánh](#ma-trận-so-sánh)
     - [Lựa chọn](#lựa-chọn)
@@ -21,6 +28,7 @@
   - [1. Playwright](#1-playwright)
     - [Giới thiệu](#giới-thiệu)
     - [Cách cài đặt](#cách-cài-đặt)
+    - [Các nội dung của Playwright](#các-nội-dung-của-playwright)
     - [Config và API quan trọng](#config-và-api-quan-trọng)
     - [Kịch bản demo](#kịch-bản-demo)
       - [Chuẩn bị](#chuẩn-bị)
@@ -37,7 +45,7 @@
       - [Coverage E2E](#coverage-e2e-1)
       - [Kịch bản #2: Mua hàng và xử lý đơn](#kịch-bản-2-mua-hàng-và-xử-lý-đơn-1)
       - [Kịch bản #3: Ma trận coupon](#kịch-bản-3-ma-trận-coupon)
-- [IV. Tài liệu tham khảo](#v-tài-liệu-tham-khảo)
+- [IV. Tài liệu tham khảo](#iv-tài-liệu-tham-khảo)
 
 ## I. Thông tin chung
 
@@ -58,84 +66,194 @@ Giảng viên thực hành: Trương Phước Lộc
 
 ## II. Nội dung lý thuyết
 
-### 1. Định nghĩa
+### 1. Định nghĩa và vai trò
 
-Web Automation Testing là kiểm thử tự động giao diện và luồng nghiệp vụ web bằng script/tool thay cho thao tác thủ công lặp lại. Mục tiêu là để tăng tốc độ test, bao phủ cross-browser, tích hợp CI/CD,...
+Web Automation Testing là dùng script hoặc công cụ để điều khiển trình duyệt, thực hiện các thao tác giống người dùng và kiểm tra kết quả. Mục tiêu là giảm thao tác tay lặp lại, chạy nhanh hơn, chạy được nhiều môi trường và đưa vào quy trình CI/CD.
 
-Web Automation Testing nên được thực hiện khi:
-- regression test, smoke test
-- cần chạy nhiều môi trường/trình duyệt
-- chạy những test lặp lại, cũng như test tốn công và nhập dữ liệu
-- cần phối hợp với CI  
+Nên tự động hóa khi:
 
-và không nên thực hiện khi:
-- tính năng còn prototype và sẽ thay đổi liên tục
-- test chỉ dùng vài lần
-- những thứ khó automate (captcha, OTP,...)
+- Cần chạy regression test hoặc smoke test nhiều lần.
+- Cần kiểm tra trên nhiều trình duyệt, nhiều môi trường.
+- Luồng test lặp lại, tốn công nhập dữ liệu hoặc dễ sai khi làm tay.
+- Cần chạy test tự động sau mỗi lần thay đổi mã nguồn.
 
-### 2. Keywords
+Không nên tự động hóa khi:
 
-| # | Keyword | Giải thích chung |
+- Tính năng còn thay đổi liên tục, giao diện chưa ổn định.
+- Test chỉ cần chạy một vài lần.
+- Phần cần kiểm tra khó tự động hóa, ví dụ captcha hoặc OTP từ thiết bị thật.
+- Chi phí viết và bảo trì test lớn hơn giá trị thu được.
+
+**Vị trí trong quy trình phát triển**
+
+Mô hình V ghép mỗi giai đoạn phát triển với một mức kiểm thử. Yêu cầu được kiểm tra ở mức chấp nhận, thiết kế được kiểm tra ở mức tích hợp, mã nguồn được kiểm tra ở mức đơn vị. E2E nằm ở cuối quy trình, kiểm tra một luồng nghiệp vụ hoàn chỉnh.
+
+| Mức kiểm thử | Câu hỏi chính | Ví dụ trong EShop |
 |---|---|---|
-| 1 | DOM | Cấu trúc cây biểu diễn trang web, mọi thao tác tự động đều dựa trên việc truy vấn và tương tác với các node trong cây này |
-| 2 | Locator / Selector | Là cách chỉ đường để tool tìm ra nút cần bấm, ví dụ tìm theo tên, theo class hay theo vai trò của nút đó trên trang |
-| 3 | Synchronization & Waiting | Trang web cần thời gian để tải xong, còn tool thì chạy rất nhanh. Khái niệm này là cách bắt tool chờ trang load xong rồi mới bấm, tránh bấm hụt |
-| 4 | Assertion | Câu lệnh kiểm tra kết quả thực tế có khớp kỳ vọng hay không và quyết định test pass hay fail |
-| 5 | Test Data | Là dữ liệu được chuẩn bị sẵn để thử (ví dụ tài khoản mẫu hay giỏ hàng mẫu), sao cho test có thể thực hiện lặp lại giống nhau |
-| 6 | Test Environment | Môi trường chạy kiểm thử gồm trình duyệt, hệ điều hành, cấu hình mạng và hạ tầng thực thi, tách biệt với môi trường thật |
-| 7 | POM (Page Object Model) | Là cách gói mỗi trang web thành một bản vẽ riêng, ghi sẵn nút nào ở đâu và bấm ra sao. Test chỉ cần gọi bản vẽ đó, khi giao diện đổi thì sửa một chỗ thay vì sửa hết mọi test |
-| 8 | Browser Context | Phiên trình duyệt cách ly độc lập (cookie, storage riêng), cho phép chạy nhiều vai trò song song không lẫn session |
-| 9 | Test Configuration (Project) | Một cấu hình chạy: quy định bộ test sẽ chạy trên trình duyệt, kích thước màn hình và môi trường nào. Một lệnh chạy có thể lặp lại toàn bộ test qua nhiều cấu hình để bao phủ cross-browser (trong Playwright gọi là Project) |
-| 10 | Headed / Headless | Hai chế độ chạy trình duyệt: hiện giao diện để quan sát khi demo/debug, hoặc chạy ngầm không giao diện để chạy nhanh trên CI |
-| 11 | Slow-motion (slowMo) | Tùy chọn chèn độ trễ giữa các thao tác để mắt người theo kịp khi demo |
-| 12 | Retrying Assertion | Assertion tự thử lại nhiều lần đến khi hết timeout thay vì kết luận ngay ở lần kiểm tra đầu tiên, giúp test bớt chập chờn khi trang tải chậm |
-| 13 | Data-driven Testing | Một flow test chạy lặp với bảng dữ liệu nhiều dòng, mỗi dòng là một case |
-| 14 | Fixture | Tool dùng chung do phần mềm cấp hoặc tự viết, có thể tự dựng môi trường/dữ liệu trước và tự dọn sau mỗi test (ví dụ trang trắng `page`, client gọi API `request`) |
-| 15 | Network Intercept | Kỹ thuật chặn và chỉnh sửa request/response API giữa frontend và backend để kiểm thử logic và bảo mật mà không cần sửa server (trong Playwright dùng `page.route`) |
-| 16 | State Machine | Mô hình trạng thái và các chuyển đổi cho phép của một đối tượng (ví dụ đơn hàng chỉ được đi `pending -> confirmed -> shipping -> delivered`), test phải phủ cả đường đúng và đường cấm |
+| Unit test | Một hàm hoặc một module có đúng không? | Hàm tính tổng tiền, hàm kiểm tra mật khẩu mạnh |
+| Integration test | Các module ghép với nhau có đúng không? | API checkout ghi đơn vào cơ sở dữ liệu |
+| E2E test | Người dùng thực hiện một luồng có thành công không? | Đăng nhập, thêm vào giỏ, áp coupon, thanh toán |
+
+**Kim tự tháp kiểm thử**
+
+| Tầng | Số lượng test | Tốc độ | Chi phí bảo trì | Nên dùng cho |
+|---|---|---|---|---|
+| Unit | Nhiều nhất | Nhanh nhất | Thấp nhất | Logic, tính toán, kiểm tra dữ liệu |
+| Integration | Vừa phải | Trung bình | Trung bình | API, cơ sở dữ liệu, ghép module |
+| E2E | Ít nhất | Chậm nhất | Cao nhất | Các luồng nghiệp vụ quan trọng |
+
+Nên làm tầng dưới trước. Nếu bỏ qua unit test, lỗi bị phát hiện muộn, test E2E chạy lâu và phải sửa lại từ module. E2E chỉ nên phủ các luồng sống còn, không cố kiểm tra mọi giá trị biên.
+
+### 2. Từ khóa
+
+| # | Từ khóa | Giải thích chung |
+|---|---|---|
+| 1 | DOM | Cấu trúc cây biểu diễn trang web. Mọi thao tác tự động đều dựa trên việc tìm và tương tác với các node trong cây này. |
+| 2 | Locator / Selector | Cách chỉ đường để công cụ tìm ra phần tử cần bấm hoặc nhập, ví dụ tìm theo vai trò, tên hiển thị hoặc class. |
+| 3 | Đồng bộ và chờ | Trang web cần thời gian để tải, còn công cụ chạy rất nhanh. Cần chờ đúng trạng thái trước khi thao tác để tránh bấm hụt. |
+| 4 | Assertion | Câu lệnh so sánh kết quả thực tế với kỳ vọng và quyết định test pass hay fail. |
+| 5 | Test Data | Dữ liệu chuẩn bị sẵn để chạy test, ví dụ tài khoản mẫu, sản phẩm mẫu hoặc giỏ hàng mẫu. |
+| 6 | Test Environment | Môi trường chạy test gồm trình duyệt, hệ điều hành, cấu hình mạng và hạ tầng, tách biệt với môi trường thật. |
+| 7 | POM (Page Object Model) | Cách gói mỗi trang web thành một class, ghi sẵn locator và thao tác. Test chỉ gọi class đó, khi giao diện đổi chỉ cần sửa một chỗ. |
+| 8 | Browser Context | Phiên trình duyệt độc lập, có cookie và storage riêng. Dùng để chạy nhiều vai trò mà không lẫn phiên đăng nhập. |
+| 9 | Test Configuration (Project) | Một cấu hình chạy, quy định trình duyệt, kích thước màn hình và môi trường. Một lệnh có thể chạy lại bộ test trên nhiều cấu hình. |
+| 10 | Headed / Headless | Hai chế độ chạy trình duyệt: hiện giao diện để quan sát, hoặc chạy ngầm để nhanh hơn trên CI. |
+| 11 | Slow-motion (slowMo) | Tùy chọn chèn độ trễ giữa các thao tác để mắt người theo kịp khi demo. |
+| 12 | Retrying Assertion | Assertion tự thử lại nhiều lần đến khi hết thời gian chờ, giúp test bớt chập chờn khi trang tải chậm. |
+| 13 | Data-driven Testing | Một luồng test chạy lặp với bảng dữ liệu nhiều dòng, mỗi dòng là một case. |
+| 14 | Fixture | Tài nguyên dùng chung do công cụ cấp hoặc tự viết, có thể dựng môi trường trước và dọn dẹp sau mỗi test. |
+| 15 | Network Intercept | Chặn và chỉnh sửa request hoặc response giữa frontend và backend để kiểm thử logic, bảo mật mà không sửa server. |
+| 16 | State Machine | Mô hình trạng thái và các chuyển đổi hợp lệ của một đối tượng. Test phải phủ cả đường đúng và đường bị cấm. |
+| 17 | Flaky Test | Test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu, thường do thời gian chờ, dữ liệu dùng chung hoặc môi trường không ổn định. |
 
 ### 3. Quy trình thực hiện
 
-1. Phân tích cái gì cần test tự động
-Chọn việc lặp lại nhiều, ít thay đổi (Login, Search, Cart, Checkout, Admin CRUD, ...). Chức năng mới bắt đầu làm lần đầu thì test tay trước.
-2. Chọn tool + framework: theo tiêu chí Proposal: phí, learning curve, EShop Fit, AI, community.
-3. Thiết kế kịch bản test: Viết test case rõ ràng dựa vào yêu cầu, có thể áp dụng các kỹ thuật domain testing, boundary value analysis,...
-4. Thiết kế framework: POM + cấu trúc tests/, quản lý data, quản lý secret/JWT.
-5. Viết script: Viết từng bước: mở trang -> tìm nút bằng Locator -> bấm/nhập -> chờ trang load -> kiểm tra đúng sai bằng assertion.
-6. Thực thi test: Chạy script local để sửa lỗi, rồi chuyển sang chạy ngầm, chạy nhiều trình duyệt song song. Fail thì xem screenshot và log để biết và sửa.
-7. Báo cáo: Xem lại log, ảnh chụp, video, trace khi test fail -> Xác định và phân loại lỗi -> Báo cáo bug kèm bằng chứng và cách tái hiện -> Xuất báo cáo tổng hợp: tỷ lệ pass/fail, thời gian chạy, xu hướng.
-8. Tích hợp CI/CD: Cho test chạy tự động khi có pull request, khi merge hoặc theo lịch; Kết quả fail nên chặn deploy nếu là luồng quan trọng. 
-9. Bảo trì: Giao diện đổi thì phải sửa lại test, không cần viết mới mà thông qua sửa locator và POM.
+1. **Xác định luồng cốt lõi.** Chọn việc lặp lại nhiều, ít thay đổi như đăng nhập, tìm kiếm, giỏ hàng, thanh toán hoặc quản trị. Chức năng mới làm lần đầu nên kiểm thử tay trước.
+2. **Chọn công cụ và công nghệ.** Dựa trên phí bản quyền, độ khó, mức phù hợp với hệ thống, cộng đồng và khả năng tích hợp CI.
+3. **Thiết kế kịch bản test.** Viết test case rõ ràng từ yêu cầu, dùng các kỹ thuật như phân vùng tương đương hoặc giá trị biên. E2E chỉ chọn vài case tiêu biểu, không phủ mọi giá trị.
+4. **Thiết kế khung test.** Tách thư mục test, page object, dữ liệu và tiện ích. Quản lý secret và token riêng, không đưa vào mã nguồn.
+5. **Viết script.** Thực hiện theo thứ tự: mở trang, tìm phần tử bằng locator, thao tác, chờ trạng thái, kiểm tra bằng assertion. Có thể dùng record and playback để tạo bản nháp rồi sửa lại.
+6. **Chạy test.** Chạy local để sửa lỗi, sau đó chạy headless và chạy song song. Khi fail, xem screenshot, video, trace và log để tìm nguyên nhân.
+7. **Báo cáo.** Phân loại lỗi, ghi các bước tái hiện, đính kèm bằng chứng và tổng hợp tỷ lệ pass/fail, thời gian chạy.
+8. **Tích hợp CI/CD.** Chạy test khi có pull request, khi merge hoặc theo lịch. Lỗi ở luồng quan trọng nên chặn triển khai.
+9. **Bảo trì.** Khi giao diện đổi, sửa locator và page object trước, chỉ viết lại test khi luồng nghiệp vụ thay đổi.
 
-### 4. Khảo sát các công cụ
+### 4. Các nội dung của kiểm thử tự động
+
+Phần này trình bày các khái niệm dùng chung cho nhiều công cụ. Playwright chỉ là một cách hiện thực các ý tưởng bên dưới.
+
+#### 4.1 Locator
+
+Locator là công thức tìm phần tử, không phải bản thân phần tử. Mỗi lần thao tác, công cụ mới dùng công thức đó để tìm lại phần tử trên trang. Vì vậy locator tốt phải dựa trên thứ người dùng nhìn thấy hoặc thứ dành riêng cho test, không dựa vào cấu trúc HTML dễ thay đổi.
+
+Thứ tự ưu tiên:
+
+1. Tìm theo vai trò và tên hiển thị, ví dụ nút có tên "Đăng nhập".
+2. Tìm theo nhãn của ô nhập.
+3. Tìm theo nội dung văn bản.
+4. Tìm theo thuộc tính dành riêng cho test như `data-testid`.
+5. Tìm bằng CSS hoặc XPath, chỉ dùng khi các cách trên không đủ.
+
+Một locator tốt cần rõ phạm vi. Nếu có nhiều phần tử trùng nhau, thu hẹp theo vùng chứa hoặc chọn đúng vị trí bằng `nth`. Tránh dùng class sinh tự động, XPath dài hoặc phụ thuộc thứ tự cột.
+
+#### 4.2 POM (Page Object Model)
+
+POM gói locator và thao tác của một trang vào một class. Test chỉ mô tả nghiệp vụ, không biết chi tiết HTML. Khi giao diện đổi, chỉ sửa page object.
+
+Quy ước nên giữ:
+
+- Mỗi trang hoặc mỗi vùng chức năng lớn có một class.
+- Class giữ locator và hàm thao tác như `goto`, `login`, `addToCart`.
+- Assertion đặt trong test, không đặt trong page object.
+- Không nhồi dữ liệu test vào page object.
+- Không tạo một class quá lớn cho toàn bộ ứng dụng.
+
+#### 4.3 Fixture
+
+Fixture là cơ chế dựng môi trường trước khi test chạy và dọn dẹp sau khi test xong. Fixture giúp mỗi test nhận một môi trường sạch, không bị dữ liệu của test trước làm ảnh hưởng.
+
+Có hai loại thường gặp:
+
+- Fixture có sẵn do công cụ cấp, ví dụ trang trắng, trình duyệt hoặc client gọi API.
+- Fixture tự viết để tạo tài khoản, đăng nhập, chuẩn bị giỏ hàng hoặc xóa dữ liệu sau test.
+
+Fixture tốt phải có thời gian sống rõ ràng. Dữ liệu dùng chung cho cả bộ test khác với dữ liệu chỉ dùng trong một test. Nếu fixture không dọn dẹp, test sau có thể fail vì dữ liệu cũ.
+
+#### 4.4 Data-driven testing
+
+Data-driven testing tách dữ liệu khỏi luồng test. Một luồng được viết một lần, sau đó chạy với nhiều dòng dữ liệu. Mỗi dòng gồm đầu vào, điều kiện và kết quả mong đợi.
+
+Ví dụ với coupon:
+
+| Dữ liệu | Kỳ vọng |
+|---|---|
+| Mã hợp lệ, đơn đủ ngưỡng | Giảm giá thành công |
+| Mã hết hạn | Bị từ chối |
+| Mã không tồn tại | Bị từ chối |
+| Mã dưới ngưỡng tối thiểu | Bị từ chối |
+| Dùng lại mã quá số lần | Bị từ chối |
+
+Dữ liệu nên đặt trong file riêng như JSON, CSV hoặc module dữ liệu. Không nên rải literal khắp spec. Với tài khoản dùng để đăng ký, nên sinh email duy nhất cho mỗi lần chạy để tránh trùng dữ liệu.
+
+#### 4.5 Flaky test
+
+Flaky test là test lúc pass lúc fail trên cùng một mã nguồn. Nguyên nhân thường gặp:
+
+- Chờ bằng thời gian cố định thay vì chờ trạng thái thật.
+- Dữ liệu dùng chung giữa các test hoặc giữa các lần chạy.
+- Mạng chậm, API trả về chậm hoặc không ổn định.
+- Animation, popup hoặc phần tử chưa sẵn sàng.
+- Test phụ thuộc thứ tự chạy hoặc phụ thuộc máy chạy.
+
+Cách xử lý gồm ba bước:
+
+1. Phòng ngừa: dùng locator ổn định, chờ theo trạng thái, tách dữ liệu, chạy worker phù hợp.
+2. Phát hiện: chạy lặp nhiều lần, bật retry có kiểm soát, lưu trace và video khi fail.
+3. Xử lý: tìm nguyên nhân gốc. Không dùng retry để che lỗi thật của sản phẩm.
+
+#### 4.6 Nguyên tắc viết test dễ bảo trì
+
+- Mỗi test kiểm tra một mục tiêu rõ ràng.
+- Test không phụ thuộc vào test khác.
+- Không dùng thời gian chờ cố định nếu có thể chờ theo điều kiện.
+- Dùng dữ liệu riêng cho từng test.
+- Assertion phải kiểm tra đúng yêu cầu, không chỉ kiểm tra phần tử tồn tại.
+- Giữ số lượng E2E nhỏ, tập trung vào luồng quan trọng.
+- Chạy lại test local trước khi đưa lên CI.
+
+### 5. Khảo sát các công cụ
 
 #### Danh sách
 
-**Traditional tool:** Playwright, Selenium 4, Cypress, WebdriverIO.
+**Công cụ truyền thống:** Playwright, Selenium 4, Cypress, WebdriverIO.
 
-**AI-augmented tool:** Mabl, Testim AI.
+**Công cụ có hỗ trợ AI:** Mabl, Testim AI.
 
 #### Ma trận so sánh
 
 | Tiêu chí | Playwright | Mabl | Cypress | Selenium 4 | Testim AI | WebdriverIO |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Phí bản quyền** | Miễn phí, Open-source (Apache 2.0). | Trả phí (Subscription), báo giá custom. | Freemium (Local: Miễn phí (MIT), Cloud: Trả phí). | Miễn phí, Open-source (Apache 2.0) . | Trả phí, có bản Free trial giới hạn. | Miễn phí, Open-source (MIT) . |
-| **2. Learning curve** | Khó. Yêu cầu JS/TS, Python, Java, .NET. Phù hợp Dev/SDET. | Rất dễ. Low-code/No-code. Phù hợp Manual QA/BA. | Trung bình. Yêu cầu biết JS/TS. Phù hợp QA/FE Dev. | Rất khó. Cần kỹ năng code cao, bắt buộc biết POM + tự quản wait. Phù hợp Automation Engineer. | Rất dễ. Low-code/No-code. Phù hợp Manual QA/BA. | Trung bình. Yêu cầu biết JS/TS. Dễ cấu hình hơn Selenium. |
-| **3. EShop Fit** | Rất tốt cho Web/Admin. Test chéo và API xuất sắc. Không hỗ trợ Mobile. | Tốt cho cả 3 (Web, Mobile, API). Hỗ trợ Visual test mạnh. Hạn chế: Trial ngắn. | Tốt cho Web độc lập. Không hỗ trợ Mobile. Test chéo domain cồng kềnh. | Tốt cho Web. Có thể kết hợp Appium cho Mobile. Khó bảo trì, có chặn API nhưng cồng kềnh hơn Playwright. | Tối ưu cho Web (React) và Mobile. Giả lập mạng và xử lý API phức tạp. | Rất tốt cho cả Web, Admin và Mobile. Xử lý API dễ, nhưng cần tự code bắt lỗi. |
-| **4. AI capabilities** | Không có sẵn. Phải tích hợp Agent ngoài (MCP). | Rất mạnh. Tích hợp sẵn Auto-healing (AI tự động cập nhật và sửa locators khi giao diện web/app thay đổi mà test không bị fail), Visual test. | Mạnh. Có Cypress AI Studio, auto-healing và trợ lý AI. | Không có sẵn. | Rất mạnh. Auto-healing, sinh test data thông minh. | Không có sẵn. Có MCP hỗ trợ AI Agent. |
-| **5. Community** | Rất lớn mạnh, hỗ trợ tốt từ Microsoft, fix bug nhanh. | Nhỏ, hệ sinh thái đóng. Phụ thuộc Support của hãng. | Rất lớn, tài liệu phong phú, hệ sinh thái Plugin khổng lồ. | Lớn nhất, lâu đời. Dễ lẫn lộn với tài liệu cũ/lỗi thời. | Trung bình. Dựa chủ yếu vào Support ticket chính hãng. | Lớn mạnh trong hệ Node.js. Cộng đồng Discord sôi nổi, nhiều plugin. |
+| **1. Phí bản quyền** | Miễn phí, mã nguồn mở (Apache 2.0) | Trả phí theo gói | Miễn phí khi chạy local (MIT), trả phí trên cloud | Miễn phí, mã nguồn mở (Apache 2.0) | Trả phí, có bản dùng thử | Miễn phí, mã nguồn mở (MIT) |
+| **2. Độ khó** | Trung bình, cần biết JS/TS, Python, Java hoặc .NET | Dễ, thiên về low-code | Trung bình, cần biết JS/TS | Khó, cần kinh nghiệm và tự quản lý chờ | Dễ, thiên về low-code | Trung bình, cần biết JS/TS |
+| **3. Phù hợp với EShop** | Rất tốt cho web và admin, mạnh về API, không hỗ trợ mobile native | Tốt cho web, mobile và API, mạnh về visual test | Tốt cho web, không hỗ trợ mobile native | Tốt cho web, có thể ghép Appium cho mobile | Tốt cho web và mobile, mạnh về mô phỏng mạng | Rất tốt cho web, admin và mobile |
+| **4. Khả năng AI** | Không có sẵn, cần tích hợp qua MCP | Mạnh, có auto-healing và visual test | Có AI Studio, auto-healing và trợ lý AI | Không có sẵn | Mạnh, có auto-healing và sinh dữ liệu test | Không có sẵn, có MCP cho AI Agent |
+| **5. Cộng đồng** | Lớn, tài liệu tốt, được Microsoft hỗ trợ | Nhỏ, hệ sinh thái đóng | Lớn, nhiều plugin và tài liệu | Lớn nhất, nhiều tài liệu cũ và mới lẫn lộn | Trung bình, phụ thuộc nhà cung cấp | Lớn trong hệ Node.js, nhiều plugin |
 
 #### Lựa chọn
 
 **Playwright (chính)**
-- Miễn phí và mã nguồn mở nên phù hợp với nhu cầu và khả năng của sinh viên.
-- Tối ưu cho tác vụ kiểm thử Web Frontend (thông qua khả năng quản lý nhiều trình duyệt/context riêng biệt, có thể chặn và can thiệp Backend API để test các lỗi bảo mật và logic cố ý cắm sẵn trong mã nguồn).
-- Cộng đồng phát triển cực nhanh, được Microsoft hậu thuẫn. Tài liệu xuất sắc, hỗ trợ sôi nổi qua GitHub, Discord và StackOverflow, có MCP hỗ trợ AI Agent.
+
+- Miễn phí, mã nguồn mở, phù hợp với sinh viên.
+- Mạnh về kiểm thử web: nhiều trình duyệt, nhiều context độc lập, chặn và sửa request API.
+- Có thể kiểm thử cả giao diện và API trong cùng một bộ test.
+- Cộng đồng lớn, tài liệu tốt, có MCP hỗ trợ AI Agent.
 
 **WebdriverIO**
-- Miễn phí, mã nguồn mở, chạy trên Node.js nên đồng nhất với stack React + Vite của EShop, chỉ cần giỏi JS/TS là đủ.
-- Cấu hình nhẹ hơn Selenium 4, hỗ trợ sẵn WebDriver + BiDi/CDP với plugin phong phú, dễ viết test chéo Web + Admin và intercept API kiểm thử bảo mật.
-- Cộng đồng Node.js lớn, Discord sôi nổi, tài liệu hiện, đcũng như ít lẫn doc và Selenium 2/3, có MCP hỗ trợ AI Agent, phù hợp định hướng AI-augmented của môn học.
+
+- Miễn phí, chạy trên Node.js, đồng nhất với stack React và Vite của EShop.
+- Cấu hình nhẹ hơn Selenium 4, có WebDriver, BiDi và CDP.
+- Hỗ trợ web, admin và mobile qua Appium.
+- Cộng đồng Node.js lớn, có MCP hỗ trợ AI Agent.
 
 ## III. Nội dung demo
 
@@ -204,7 +322,7 @@ Playwright cần ứng dụng đang chạy. Với EShop, cần mở các process
 | Frontend Web | `http://localhost:5173` |
 | Web Admin    | `http://localhost:5174` |
 
-Tuy nhiên, `webServer` của Playwright (sẽ được đề cập ở [Config](#Config-và-API-quan-trọng)) đã tự khởi động cả ba server trên và tự dùng lại nếu server đã chạy. Do đó không cần mở server thủ công khi test.
+Tuy nhiên, `webServer` của Playwright (sẽ được đề cập ở [Config](#config-và-api-quan-trọng)) đã tự khởi động cả ba server trên và tự dùng lại nếu server đã chạy. Do đó không cần mở server thủ công khi test.
 
 Các lệnh thường dùng:
 
@@ -213,12 +331,128 @@ npm test                                         # chạy toàn bộ test (mặc
 npx playwright test tests/auth                   # chạy một nhóm test
 npx playwright test tests/scenario/sc01.spec.ts  # chạy một file
 npm run test:headed                              # hiện trình duyệt
-# Hoặc npx playwright test --headed   
-       
+npm run test:flaky -- tests/auth/login.spec.ts -g "Test 1"  # chạy lặp để đo flaky
 npm run report                                   # mở báo cáo HTML
 ```
 
 Lần chạy đầu nên dùng `npm run test:headed` để chắc chắn browser mở được và ứng dụng truy cập đúng địa chỉ. Khi test fail, Playwright lưu trace, screenshot và video vào `test-results`, đồng thời tạo báo cáo HTML trong `playwright-report`.
+
+#### Các nội dung của Playwright
+
+Phần này chỉ trình bày các cơ chế riêng của Playwright. Các khái niệm chung như locator, POM, fixture, data-driven và flaky đã được giải thích ở mục II.4.
+
+**Locator trong Playwright**
+
+Playwright tạo locator bằng các hàm như `page.getByRole`, `page.getByLabel`, `page.getByText`, `page.getByPlaceholder`, `page.getByTestId` hoặc `page.locator`. Locator không giữ phần tử cố định mà tìm lại mỗi lần thao tác. Vì vậy locator vẫn đúng khi trang tải lại hoặc danh sách sản phẩm thay đổi.
+
+Thứ tự ưu tiên trong repo:
+
+1. `getByRole` với tên hiển thị.
+2. `getByLabel` hoặc `getByPlaceholder`.
+3. `getByText`.
+4. `getByTestId`.
+5. `locator` với CSS hoặc XPath, chỉ dùng cho trường hợp đặc biệt.
+
+Playwright tự chờ phần tử xuất hiện, nhưng không tự hiểu nghiệp vụ. Vẫn phải chờ đúng trạng thái, ví dụ chờ link "Chào" xuất hiện trước khi bấm thanh toán. Khi có nhiều phần tử trùng, dùng `nth` hoặc `filter` để thu hẹp.
+
+Repo có một số locator phải xử lý riêng vì SUT có lỗi giao diện:
+
+- Ô đăng nhập không gắn nhãn với input, nên dùng `getByRole('textbox')` và `input[type="password"]`.
+- Thẻ sản phẩm là phần tử cha của tiêu đề cấp 2, nên dùng `heading.locator('..')`.
+- Ảnh có `alt` rỗng sẽ bị ẩn khỏi cây accessibility, nên kiểm tra `alt` phải dùng `locator('img')`.
+
+**POM trong Playwright**
+
+Page object nhận `page` trong hàm khởi tạo, giữ locator và các hàm thao tác. Test chỉ gọi hàm nghiệp vụ. Assertion vẫn đặt trong spec để test đọc được kỳ vọng.
+
+```ts
+export class LoginPage {
+  constructor(private page: Page) {}
+
+  async goto() {
+    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
+  }
+
+  async login(email: string, password: string) {
+    await this.page.getByRole('textbox').nth(0).fill(email);
+    await this.page.locator('input[type="password"]').fill(password);
+    await this.page.getByRole('button', { name: 'Sign In' }).click();
+  }
+}
+```
+
+Trong repo, `tests/pages` chứa các page object. Các hàm như `HomePage.search` còn chờ response API để tránh đọc danh sách sản phẩm khi dữ liệu chưa cập nhật.
+
+**Fixture trong Playwright**
+
+Playwright cấp sẵn một số fixture:
+
+| Fixture | Công dụng |
+|---|---|
+| `page` | Một tab trình duyệt sạch, dùng để tương tác giao diện. |
+| `context` | Phiên cách ly, có cookie và localStorage riêng. |
+| `browser` | Trình duyệt, dùng để tạo thêm context độc lập. |
+| `request` | Client gọi API trực tiếp, không qua giao diện. |
+
+`test.beforeEach` dùng để chuẩn bị dữ liệu cho từng test. Repo dùng `registerViaAPI`, `loginViaAPI` và `seedAuthToken` để tạo user riêng và ghi JWT vào localStorage trước khi trang tải. Cách này nhanh hơn thao tác form và không làm khóa tài khoản dùng chung.
+
+Có thể tạo fixture riêng bằng `test.extend`. Fixture tự viết phải dọn dẹp tài nguyên sau khi test xong, đặc biệt khi tạo file, user hoặc context.
+
+**Data-driven trong Playwright**
+
+Playwright không có một hàm riêng cho data-driven, nhưng có thể dùng vòng lặp để sinh test từ mảng dữ liệu:
+
+```ts
+for (const couponCase of COUPON_CASES) {
+  test(`Coupon ${couponCase.code}`, async ({ page }) => {
+    await applyCoupon(page, couponCase.code);
+    await expect(page.getByText(couponCase.expectedMessage)).toBeVisible();
+  });
+}
+```
+
+Repo đặt dữ liệu trong `tests/data`: `users.json`, `products.json`, `coupons.json` và `test-data.ts`. Các file này chứa tài khoản mẫu, sản phẩm, coupon, tổng tiền mong đợi, timeout và payload XSS. Spec chỉ đọc dữ liệu, không lặp literal.
+
+Với dữ liệu cần duy nhất, ví dụ email đăng ký, dùng `uniqueEmail` để sinh email mới cho mỗi lần chạy. Với dữ liệu nhạy cảm, đọc từ biến môi trường thay vì đưa vào file.
+
+**Flaky trong Playwright**
+
+Trước khi bổ sung, repo chỉ đặt `retries: 0` và có helper tạo độ trễ API, chưa có lệnh chạy lặp để đo flaky. Phần dưới mô tả cách đã cài đặt và cách sử dụng.
+
+Playwright giảm flaky bằng auto-wait và web-first assertion. Các assertion như `toBeVisible`, `toHaveURL`, `toHaveText` tự thử lại đến khi hết timeout. Vì vậy không cần `waitForTimeout` cho việc chờ giao diện.
+
+Các cơ chế đo và xử lý flaky:
+
+| Cơ chế | Cách dùng | Ghi chú |
+|---|---|---|
+| `retries` | `retries: 2` hoặc `PLAYWRIGHT_RETRIES=2` | Chạy lại test fail. Mặc định repo để 0 để lỗi SUT không bị che. |
+| `--repeat-each` | `npx playwright test --repeat-each=10` | Chạy lặp một test nhiều lần để đo độ ổn định. |
+| `--workers` | `PLAYWRIGHT_WORKERS=2` | Tăng số worker để phát hiện tranh chấp dữ liệu. |
+| `THROTTLE_MS` | `THROTTLE_MS=1000 npx playwright test ...` | Thêm độ trễ vào mọi request API để mô phỏng mạng chậm. |
+| `trace`, `video`, `screenshot` | Cấu hình trong `use` | Lưu bằng chứng khi fail. Xem bằng `npx playwright show-trace`. |
+| `test.slow()` | Gọi trong test dài | Tăng timeout cho một test cụ thể. |
+
+Lệnh kiểm tra flaky cho một test cụ thể:
+
+```bash
+npm run test:flaky -- tests/auth/login.spec.ts -g "Test 1"
+PLAYWRIGHT_RETRIES=2 npx playwright test tests/auth/login.spec.ts -g "Test 1"
+THROTTLE_MS=1000 npx playwright test tests/auth/login.spec.ts -g "Test 1" --repeat-each=10
+```
+
+Lưu ý: các test `FIND-*` được giữ fail có chủ đích để phản ánh lỗi SUT. Không dùng retry, `test.fail()` hoặc skip để biến chúng thành pass. Chỉ dùng retry và repeat-each để đo flaky trên các test ổn định hoặc để tìm lỗi thời gian chờ.
+
+**Báo cáo trên terminal và trong HTML**
+
+Repo dùng reporter tự viết `tests/support/file-summary-reporter.ts`. Reporter chỉ in kết quả tổng quan theo từng file: số pass, fail, skip và thời gian chạy. Stack trace, vị trí assertion, screenshot và trace không in ra terminal.
+
+Chi tiết từng assertion nằm trong báo cáo HTML:
+
+```bash
+npm run report
+```
+
+Mở `playwright-report/index.html` để xem lỗi, ảnh chụp, video và trace. Cách này giữ terminal gọn khi chạy nhiều test, nhưng vẫn đủ bằng chứng khi cần điều tra.
 
 #### Config và API quan trọng
 
@@ -229,17 +463,17 @@ Playwright được điều khiển qua hai lớp: file `playwright.config.ts` q
 | Config | Giá trị trong repo | Tác dụng |
 |---|---|---|
 | `testDir` | `./tests` | Thư mục chứa test; mọi file `*.spec.ts` bên trong được thu thập. |
-| `timeout`, `expect.timeout` | `60_000`, `5_000` | Thời gian tối đa cho một test và cho một assertion tự retry, tính bằng mili giây. |
-| `retries` | `0` | Không chạy lại test fail; flakiness phải hiện ra thay vì bị che. |
-| `workers` | `1` | Chạy tuần tự một worker để tránh tranh chấp dữ liệu dùng chung. |
-| `reporter` | `list`, `html` | In kết quả ra terminal và tạo báo cáo HTML, không tự mở. |
+| `timeout`, `expect.timeout` | `60_000`, `3_000` | Thời gian tối đa cho một test và cho một assertion tự retry, tính bằng mili giây. |
+| `retries` | `0` mặc định, đọc từ `PLAYWRIGHT_RETRIES` | Không chạy lại test fail; chỉ bật khi đo flaky để lỗi SUT không bị che. |
+| `workers` | `1` mặc định, đọc từ `PLAYWRIGHT_WORKERS` | Chạy tuần tự để tránh tranh chấp dữ liệu dùng chung. |
+| `reporter` | file summary tự viết, `html` | Terminal chỉ in tổng quan theo file; chi tiết nằm trong báo cáo HTML. |
 | `use.baseURL` | `http://localhost:5173` | Ghép vào đường dẫn tương đối, ví dụ `page.goto('/login')`. |
 | `use.locale`, `use.timezoneId` | `vi-VN`, `Asia/Ho_Chi_Minh` | Cố định định dạng số, tiền tệ và múi giờ để test không phụ thuộc máy chạy. |
 | `use.headless` | `true` | Chạy ngầm mặc định; `--headed` ghi đè khi cần quan sát. |
 | `use.trace`, `use.screenshot`, `use.video` | `retain-on-failure`, `only-on-failure`, `retain-on-failure` | Thu thập bằng chứng khi test fail để điều tra. |
-| `launchOptions.slowMo` | `1000` | Chèn 1 giây trước mỗi thao tác, phục vụ demo. |
+| `launchOptions.slowMo` | `100` | Chèn 100 mili giây trước mỗi thao tác, phục vụ demo. |
 | `projects` | `chromium` | Chỉ chạy trên Chromium với profile `Desktop Chrome`. |
-| `webServer` | backend, frontend-web, frontend-admin | Tự khởi động ba tiến trình và chờ URL sẵn sàng trước khi chạy test. |
+| `webServer` | backend, frontend-web, frontend-admin | Tự khởi động ba tiến trình và chờ URL sẵn sàng. Log khởi động bị ẩn để terminal gọn. |
 
 **API và fixture**
 
@@ -277,9 +511,11 @@ test('Login (happy path)', async ({ page }) => {
 **Cấu trúc folder**
 
 - `tests/pages`: class POM, mỗi method tương ứng một thao tác người dùng; assertion đặt trong spec.
-- `tests/support/auth.ts`: đăng nhập và đăng ký qua API, sau đó seed JWT bằng `addInitScript` để không phải thao tác form mỗi test.
+- `tests/data`: dữ liệu test trong `users.json`, `products.json`, `coupons.json` và các giá trị tính sẵn trong `test-data.ts`.
+- `tests/support/auth.ts`: đăng nhập, đăng ký qua API, tạo email duy nhất và seed JWT bằng `addInitScript`.
 - `tests/support/throttle.ts`: dùng `page.route` thêm delay cho mọi request `/api/**`, phục vụ đo flakiness.
-- `tests/auth`, `tests/checkout`, `tests/scenario`: các file spec thực tế.
+- `tests/support/file-summary-reporter.ts`: reporter in tổng quan theo file.
+- `tests/auth`, `tests/cart`, `tests/checkout`, `tests/scenario`: các file spec thực tế.
 
 #### Kịch bản demo
 
@@ -325,11 +561,11 @@ Mã finding: `FIND-A1`...`A3` cho auth, `B1`...`B7` cho cart, `C1`...`C5` cho ch
 
 Các test auth, checkout và `sc01` dùng user riêng khi cần đăng nhập; `sc02` dùng user riêng cùng phiên admin seed, chỉ đăng nhập với mật khẩu đúng.
 
-Ngoài bảng trên, `sc01` fail ở 4 nhóm lỗi giao diện/tìm kiếm và ở tính năng add to cart từ màn hình chi tiết sản phẩm, `sc02` fail ở 6 nhóm lỗi coupon, tổng tiền, hủy đơn và doanh thu. Hai scenario này được trình bày kĩ hơn ở phần dưới.
+Ngoài bảng trên, `sc01` fail ở 4 nhóm lỗi giao diện/tìm kiếm và ở tính năng add to cart từ màn hình chi tiết sản phẩm, `sc02` fail ở 6 nhóm lỗi coupon, tổng tiền, hủy đơn và doanh thu. Hai scenario này được trình bày kỹ hơn ở phần dưới.
 
-Toàn bộ test đã chạy: **27 test, 9 pass, 18 fail**.
+Toàn bộ test đã chạy: **34 test, 14 pass, 20 fail**. Kết quả này gồm 25 test auth, cart, checkout và 9 test scenario.
 
-Sau lần tổng hợp trên, Scenario 3 được bổ sung thành spec Playwright riêng gồm 6 test. Kết quả chạy spec này được ghi riêng bên dưới, không cộng vào thống kê 27 test ở trên.
+Scenario 3 là spec Playwright riêng gồm 7 test. Kết quả chạy spec này được ghi riêng bên dưới.
 
 ##### Kịch bản #1: Xem sản phẩm và thêm vào giỏ
 
@@ -381,16 +617,17 @@ Sau lần tổng hợp trên, Scenario 3 được bổ sung thành spec Playwrig
 **Chuẩn bị:** mỗi test có user riêng được đăng ký và đăng nhập qua API, sau đó seed JWT vào trình duyệt. Các case coupon tạo giỏ bằng cách thêm iPhone 15 Pro Max (30.000.000 ₫) và AirPods Pro 2 (6.000.000 ₫) qua giao diện. Case giới hạn lượt sử dụng giữ cùng user, hoàn tất checkout lần đầu rồi áp mã lại.
 
 **Các bước và kết quả:**
-1. Áp `SAVE10` trên giỏ 36.000.000 ₫; kỳ vọng tổng còn 32.400.000 ₫. 
-2. Áp mã `EXPIRED`; kiểm tra thông báo hết hạn. **Pass.**
-3. Áp mã không tồn tại; kiểm tra thông báo bị từ chối. **Pass.**
-4. Chỉnh tổng đơn thành 400.000 ₫ rồi áp `BIGBUY`; kiểm tra thông báo chưa đạt ngưỡng 500.000 ₫. **Pass.**
-5. Hoàn tất checkout với `SAVE10`, tạo giỏ mới cho cùng user rồi áp mã lần hai; kiểm tra bị từ chối do hết lượt. **Pass.**
-6. Truy cập `/checkout` khi chưa đăng nhập; kỳ vọng chuyển về `/login`.
+1. Áp `SAVE10` trên giỏ 36.000.000 ₫; kỳ vọng tổng còn 32.400.000 ₫. **Fail.**
+2. Áp `BIGBUY` trên giỏ đủ ngưỡng; kỳ vọng giảm 50.000 ₫. **Pass.**
+3. Áp mã `EXPIRED`; kiểm tra thông báo hết hạn. **Pass.**
+4. Áp mã không tồn tại; kiểm tra thông báo bị từ chối. **Pass.**
+5. Chỉnh tổng đơn thành 400.000 ₫ rồi áp `BIGBUY`; kiểm tra thông báo chưa đạt ngưỡng 500.000 ₫. **Pass.**
+6. Hoàn tất checkout với `SAVE10`, tạo giỏ mới cho cùng user rồi áp mã lần hai; kiểm tra bị từ chối do hết lượt. **Pass.**
+7. Truy cập `/checkout` khi chưa đăng nhập; kỳ vọng chuyển về `/login`. **Fail.**
 
-**Kết quả chạy:** 6 test, 4 pass và 2 fail. Các lỗi
-- **1.** UI hiển thị 360.000.000 ₫ thay vì 32.400.000.
-- **6.** trang vẫn ở `/checkout`, không bị đẩy về login.
+**Kết quả chạy:** 7 test, 5 pass và 2 fail. Các lỗi
+- **1.** UI hiển thị 360.000.000 ₫ thay vì 32.400.000 ₫.
+- **7.** Trang vẫn ở `/checkout`, không bị đẩy về login.
 
 ### 2. WebdriverIO
 
@@ -521,9 +758,9 @@ Scenario 2 gom các kiểm tra mềm bằng `softExpect`; Scenario 3 dùng asser
 
 **Kết quả chạy:** 6 test trên Chrome 155, gồm 4 pass và 2 fail. Hai test fail tương ứng với lỗi tính giảm giá `SAVE10` và thiếu kiểm soát đăng nhập ở route checkout. Kết quả được giữ fail để phản ánh hành vi SUT, không bỏ qua hoặc nới lỏng assertion.
 
-# IV. Tài liệu tham khảo
+## IV. Tài liệu tham khảo
 
-[1]. [freeCodeCamp.org & Beau Carnes - "Software Testing Course – Playwright, E2E, and AI Agents"](https://youtu.be/jydYq7oAtD8)\
+[1]. [freeCodeCamp.org & Beau Carnes - "Software Testing Course - Playwright, E2E, and AI Agents"](https://youtu.be/jydYq7oAtD8)\
 [2]. [Playwright API documentation](https://playwright.dev/docs/api/class-playwright)\
 [3]. [WebdriverIO v10 API documentation](https://webdriver.io/docs/api/)\
 [4]. [expect-webdriverio matchers documentation](https://webdriver.io/docs/api/expect-webdriverio/)

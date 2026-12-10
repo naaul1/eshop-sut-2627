@@ -86,7 +86,7 @@ Không nên tự động hóa khi:
 
 **Vị trí trong quy trình phát triển**
 
-Mô hình V ghép mỗi giai đoạn phát triển với một mức kiểm thử. Yêu cầu được kiểm tra ở mức chấp nhận, thiết kế được kiểm tra ở mức tích hợp, mã nguồn được kiểm tra ở mức đơn vị. E2E nằm ở cuối quy trình, kiểm tra một luồng nghiệp vụ hoàn chỉnh.
+Mô hình V (V-model) ghép mỗi giai đoạn phát triển với một mức kiểm thử. Yêu cầu được kiểm tra ở mức chấp nhận, thiết kế được kiểm tra ở mức tích hợp, mã nguồn được kiểm tra ở mức đơn vị. E2E nằm ở cuối quy trình, kiểm tra một luồng nghiệp vụ hoàn chỉnh.
 
 | Mức kiểm thử | Câu hỏi chính | Ví dụ trong EShop |
 |---|---|---|
@@ -263,7 +263,7 @@ Cách xử lý gồm ba bước:
 
 Playwright là framework kiểm thử tự động end-to-end (E2E) mã nguồn mở do Microsoft phát triển, phát hành theo giấy phép Apache 2.0. Công cụ điều khiển ba nhân trình duyệt Chromium, Firefox và WebKit qua một API duy nhất, hỗ trợ TypeScript/JavaScript, Python, Java và .NET. Gói `@playwright/test` là test runner chính thức, quản lý vòng đời test, fixture, assertion, reporter và chế độ chạy song song. Phiên bản đang dùng trong repo là 1.64.1.
 
-Trong vòng đời phát triển phần mềm, Playwright nằm ở tầng kiểm thử E2E và giao diện của test pyramid. Unit test kiểm tra từng hàm, integration test kiểm tra sự phối hợp giữa các module, còn Playwright kiểm tra một luồng nghiệp vụ hoàn chỉnh trên trình duyệt thật, giao diện thật và backend thật. Vì vậy công cụ này phù hợp với regression test, smoke test, kiểm thử cross-browser và chạy tự động trong CI/CD. Playwright bổ sung cho unit test chứ không thay thế.
+Trong vòng đời phát triển phần mềm, Playwright nằm ở tầng kiểm thử E2E và giao diện của kim tự tháp kiểm thử. Unit test kiểm tra từng hàm, integration test kiểm tra sự phối hợp giữa các module, còn Playwright kiểm tra một luồng nghiệp vụ hoàn chỉnh trên trình duyệt thật, giao diện thật và backend thật. Vì vậy công cụ này phù hợp với regression test, smoke test, kiểm thử cross-browser và chạy tự động trong CI/CD. Playwright bổ sung cho unit test chứ không thay thế.
 
 Với EShop, Playwright được chọn làm công cụ chính vì hệ thống là ứng dụng web React + Vite giao tiếp với backend Express qua API. Các luồng cần kiểm thử trải qua nhiều vai trò User và Admin, cần nhiều phiên đăng nhập độc lập và có tình huống phải can thiệp vào dữ liệu gửi lên server. Browser context, network interception và chế độ chạy headed của Playwright đáp ứng trực tiếp các yêu cầu này. Cấu hình trong repo chỉ khai báo một project Chromium để tập trung vào luồng nghiệp vụ thay vì cross-browser.
 

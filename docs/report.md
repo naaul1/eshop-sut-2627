@@ -265,6 +265,8 @@ Playwright là framework kiểm thử tự động end-to-end (E2E) mã nguồn 
 
 Trong vòng đời phát triển phần mềm, Playwright nằm ở tầng kiểm thử E2E và giao diện của kim tự tháp kiểm thử. Unit test kiểm tra từng hàm, integration test kiểm tra sự phối hợp giữa các module, còn Playwright kiểm tra một luồng nghiệp vụ hoàn chỉnh trên trình duyệt thật, giao diện thật và backend thật. Vì vậy công cụ này phù hợp với regression test, smoke test, kiểm thử cross-browser và chạy tự động trong CI/CD. Playwright bổ sung cho unit test chứ không thay thế.
 
+Về kiến trúc, script dùng `@playwright/test` chạy trong Node.js và gửi lệnh đến Playwright server qua WebSocket dưới dạng JSON. Server điều khiển trình duyệt thật và trả kết quả về cho test runner. Cách tách này giúp cùng một script chạy được trên Chromium, Firefox và WebKit, đồng thời hỗ trợ chạy song song nhiều context độc lập.
+
 Với EShop, Playwright được chọn làm công cụ chính vì hệ thống là ứng dụng web React + Vite giao tiếp với backend Express qua API. Các luồng cần kiểm thử trải qua nhiều vai trò User và Admin, cần nhiều phiên đăng nhập độc lập và có tình huống phải can thiệp vào dữ liệu gửi lên server. Browser context, network interception và chế độ chạy headed của Playwright đáp ứng trực tiếp các yêu cầu này. Cấu hình trong repo chỉ khai báo một project Chromium để tập trung vào luồng nghiệp vụ thay vì cross-browser.
 
 #### Cách cài đặt
@@ -336,6 +338,8 @@ npm run report                                   # mở báo cáo HTML
 ```
 
 Lần chạy đầu nên dùng `npm run test:headed` để chắc chắn browser mở được và ứng dụng truy cập đúng địa chỉ. Khi test fail, Playwright lưu trace, screenshot và video vào `test-results`, đồng thời tạo báo cáo HTML trong `playwright-report`.
+
+Có thể dùng `npx playwright codegen http://localhost:5173` để ghi lại thao tác và tạo bản nháp locator. Bản nháp cần được rút gọn, đổi sang locator theo vai trò và đưa assertion vào spec trước khi dùng chính thức.
 
 #### Các nội dung của Playwright
 

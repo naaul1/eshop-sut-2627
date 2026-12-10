@@ -21,11 +21,14 @@ export default defineConfig({
   timeout: 60_000,                 // per test
   expect: { timeout: 3_000 },
   /* Retry on CI only */
-  retries: 0, //process.env.CI ? 2 : 0,
+  retries: Number(process.env.PLAYWRIGHT_RETRIES ?? 0), // opt-in only, so findings stay visible by default
   /* Opt out of parallel tests on CI. */
-  workers: 1, // process.env.CI ? 1 : undefined,
+  workers: Number(process.env.PLAYWRIGHT_WORKERS ?? 1),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['./tests/support/file-summary-reporter.ts'],
+    ['html', { open: 'never' }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
@@ -54,18 +57,24 @@ export default defineConfig({
       cwd: './backend',
       url: 'http://localhost:3000/api/products',
       reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
     },
     {
       command: 'npm run dev',
       cwd: './frontend-web',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
     },
     {
       command: 'npm run dev',
       cwd: './frontend-admin',
       url: 'http://localhost:5174',
       reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
     },
   ],
 });

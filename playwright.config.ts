@@ -20,9 +20,9 @@ export default defineConfig({
   /* Timeout for each test */
   timeout: 60_000,                 // per test
   expect: { timeout: 3_000 },
-  /* Retry on CI only */
-  retries: Number(process.env.PLAYWRIGHT_RETRIES ?? 0), // opt-in only, so findings stay visible by default
-  /* Opt out of parallel tests on CI. */
+  /* Retry only when explicitly enabled for flake measurement. */
+  retries: Number(process.env.PLAYWRIGHT_RETRIES ?? 0), // findings stay visible by default
+  /* Run sequentially by default to avoid shared-data races. */
   workers: Number(process.env.PLAYWRIGHT_WORKERS ?? 1),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [

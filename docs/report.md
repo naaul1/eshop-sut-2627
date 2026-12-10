@@ -82,11 +82,11 @@ Kiểm thử tự động (automation testing) là việc dùng chương trình 
 
 Một hệ thống kiểm thử tự động luôn có ba phần:
 
-1. **Bộ điều khiển:** công cụ mở trình duyệt, gửi thao tác và nhận sự kiện từ trang.
+1. **Controller:** công cụ mở trình duyệt, gửi thao tác và nhận sự kiện từ trang.
 2. **Kịch bản:** chuỗi bước mô tả một luồng nghiệp vụ, ví dụ đăng nhập, thêm vào giỏ, thanh toán.
-3. **Tiêu chí đúng sai:** điều kiện để kết luận test pass, còn gọi là test oracle. Ví dụ tổng tiền sau khi áp mã phải bằng 32.400.000 ₫.
+3. **Oracle:** điều kiện để kết luận test pass hay fail. Ví dụ: tổng tiền sau khi áp mã phải bằng 32.400.000 ₫.
 
-Cần phân biệt hai việc: máy thực thi kịch bản, còn con người thiết kế kịch bản. Máy không tự biết một màn hình có đúng yêu cầu hay không, cũng không tự nghĩ ra trường hợp biên. Vì vậy kiểm thử tự động không thay thế tư duy kiểm thử; nó chỉ làm phần lặp lại nhanh và chính xác hơn.
+Cần phân biệt hai việc: máy thực thi kịch bản, còn con người thiết kế kịch bản. Máy không tự biết một màn hình có đúng yêu cầu hay không, cũng không tự nghĩ ra trường hợp biên. Vì vậy kiểm thử tự động không thay thế tư duy kiểm thử, nó chỉ làm phần lặp lại nhanh và chính xác hơn.
 
 So sánh nhanh giữa kiểm thử tay và kiểm thử tự động:
 
@@ -98,7 +98,6 @@ So sánh nhanh giữa kiểm thử tay và kiểm thử tự động:
 | Chi phí ban đầu | Thấp | Cao, cần viết và bảo trì |
 | Chi phí về sau | Tăng theo số lần chạy | Tăng khi giao diện hoặc yêu cầu đổi |
 | Phù hợp | Khám phá, đánh giá giao diện | Hồi quy, smoke test, chạy trên CI |
-| Khả năng tìm lỗi lạ | Tốt, nhờ quan sát và kinh nghiệm | Kém, chỉ tìm lỗi trong kịch bản đã viết |
 
 #### 1.2 Vai trò và lợi ích
 
@@ -111,15 +110,7 @@ Kiểm thử tự động đóng các vai trò sau:
 - **Bằng chứng kiểm thử:** lưu báo cáo, ảnh chụp, video và trace để đối chiếu khi có tranh chấp hoặc kiểm toán.
 - **Hỗ trợ CI/CD:** tự động chặn một bản phát hành có lỗi nghiêm trọng trước khi lên môi trường thật.
 
-Tuy nhiên, tự động hóa là một khoản đầu tư, không phải chi phí một lần. Chi phí gồm công viết ban đầu, công sửa khi giao diện đổi, hạ tầng chạy test và thời gian điều tra test fail. Lợi ích đến từ số lần chạy. Một kịch bản chỉ chạy vài lần thường không đáng tự động hóa; một kịch bản chạy hàng trăm lần trong nhiều tháng thì gần như chắc chắn có lãi.
-
-Có thể hình dung bằng công thức đơn giản:
-
-```
-Lợi ích ròng = (thời gian test tay mỗi lần x số lần chạy) - chi phí xây dựng - chi phí bảo trì
-```
-
-Công thức chỉ để định hướng. Trong thực tế còn phải tính đến giá trị của việc phát hiện lỗi sớm, chi phí sửa lỗi muộn và rủi ro khi bỏ sót lỗi.
+Tuy nhiên, tự động hóa là yêu cầu đầu tư. Chi phí gồm công viết ban đầu, công sửa khi giao diện đổi, hạ tầng chạy test và thời gian điều tra test fail. Lợi ích đến từ số lần chạy. Một kịch bản chỉ chạy vài lần thường không đáng tự động hóa, một kịch bản chạy hàng trăm lần trong nhiều giai đoạn của phần mềm thường chắc chắn tiết kiệm thời gian và chi phí.
 
 #### 1.3 Khi nào nên và không nên tự động hóa
 
@@ -210,7 +201,7 @@ Hiểu các thành phần này giúp chọn công cụ đúng. Một công cụ 
 
 Công cụ có AI có thể gợi ý locator, sinh bản nháp test hoặc chỉ ra test hay fail. Tuy vậy, AI không thay thế người viết oracle. Nếu assertion sai, test vẫn xanh và càng nguy hiểm vì tạo cảm giác đã được kiểm tra. Vì vậy mọi test do AI sinh ra đều phải được đọc lại, chạy thử và đối chiếu với yêu cầu.
 
-### 2. Từ khóa
+### 2. Thuật ngữ
 
 Phần này gom các thuật ngữ thường gặp khi làm web automation testing. Các từ được chia theo nhóm để dễ tra cứu.
 
@@ -219,64 +210,51 @@ Phần này gom các thuật ngữ thường gặp khi làm web automation testi
 | # | Từ khóa | Giải thích | Ví dụ |
 |---|---|---|---|
 | 1 | DOM | Cấu trúc cây biểu diễn trang web. Mọi thao tác tự động đều dựa trên việc tìm và tương tác với các node trong cây này. | `div > form > input` |
-| 2 | Accessibility tree | Cây rút gọn từ DOM, chứa những gì trình đọc màn hình và công cụ hỗ trợ nhìn thấy. Locator theo vai trò dựa trên cây này. | Nút có vai trò `button`, tên `Đăng nhập` |
-| 3 | Selector | Chuỗi mô tả cách tìm phần tử, thường bằng CSS hoặc XPath. Selector là một cách viết locator. | `.product-card`, `//button[1]` |
-| 4 | Locator | Công thức tìm phần tử, được phân giải lại mỗi lần thao tác. Khác với việc giữ một tham chiếu cố định đến phần tử. | `page.getByRole('button', { name: 'Mua' })` |
-| 5 | Strict mode | Chế độ báo lỗi khi một locator khớp nhiều phần tử, buộc người viết thu hẹp phạm vi. | Bấm khi có hai nút cùng tên sẽ fail |
-| 6 | Iframe | Trang con nằm trong trang cha. Phải chuyển ngữ cảnh hoặc dùng locator theo frame mới thao tác được. | Form thanh toán nhúng từ đối tác |
-| 7 | Shadow DOM | Cây DOM riêng, được đóng gói bên trong một component. Cần cơ chế xuyên qua shadow root để tìm phần tử. | Component web dùng shadow root |
-| 8 | SPA | Ứng dụng một trang, nội dung thay đổi bằng JavaScript thay vì tải lại toàn bộ trang. | React, Vue, Angular |
-| 9 | Network request | Yêu cầu trình duyệt gửi đến server, thường là XHR hoặc fetch. Test có thể chờ hoặc chặn các request này. | `GET /api/products` |
-| 10 | Network intercept | Chặn, sửa hoặc giả lập request và response giữa frontend và backend. | Đổi response để kiểm tra lỗi mạng |
+| 2 | Selector | Chuỗi mô tả cách tìm phần tử, thường bằng CSS hoặc XPath. Selector là một cách viết locator. | `.product-card`, `//button[1]` |
+| 3 | Locator | Công thức tìm phần tử, được phân giải lại mỗi lần thao tác. Khác với việc giữ một tham chiếu cố định đến phần tử. | `page.getByRole('button', { name: 'Mua' })` |
+| 4 | SPA | Ứng dụng một trang, nội dung thay đổi bằng JavaScript thay vì tải lại toàn bộ trang. | React, Vue, Angular |
+| 5 | Network request | Yêu cầu trình duyệt gửi đến server, thường là XHR hoặc fetch. Test có thể chờ hoặc chặn các request này. | `GET /api/products` |
+| 6 | Network intercept | Chặn, sửa hoặc giả lập request và response giữa frontend và backend. | Đổi response để kiểm tra lỗi mạng |
 
 **Nhóm cơ chế chạy test**
 
 | # | Từ khóa | Giải thích | Ví dụ |
 |---|---|---|---|
-| 11 | Test runner | Chương trình phát hiện, chạy và tổng hợp kết quả test. | `npx playwright test` |
-| 12 | Test suite | Tập hợp nhiều test case được chạy cùng nhau. | Toàn bộ thư mục `tests/` |
-| 13 | Test case | Một tình huống kiểm tra có điều kiện đầu vào, các bước và kết quả mong đợi. | Đăng nhập sai mật khẩu phải báo lỗi |
-| 14 | Assertion | Câu lệnh so sánh kết quả thực tế với kỳ vọng và quyết định test pass hay fail. | `expect(total).toHaveText('32.400.000 ₫')` |
-| 15 | Test oracle | Nguồn xác định kết quả đúng. Có thể là yêu cầu, bảng tính, API khác hoặc chuyên gia. | FR-09 quy định giảm 10% |
-| 16 | Auto-waiting | Công cụ tự chờ phần tử đủ điều kiện trước khi thao tác, thay vì ngủ cố định. | Chờ nút hiện, ổn định và nhận được click |
-| 17 | Actionability | Tập điều kiện để một phần tử có thể thao tác: hiển thị, ổn định, không bị che, không disabled. | Nút bị overlay che thì chưa bấm được |
-| 18 | Timeout | Thời gian tối đa cho một thao tác, một assertion hoặc cả test trước khi báo lỗi. | 3 giây cho một assertion |
-| 19 | Retry | Chạy lại test fail, hoặc thử lại một assertion, nhằm giảm nhiễu do thời điểm. | `retries: 2` |
-| 20 | Retrying assertion | Assertion tự thử lại đến khi đúng hoặc hết thời gian chờ. | `toBeVisible()` tự chờ |
-| 21 | Headed | Chế độ hiện giao diện trình duyệt để quan sát. | `--headed` |
-| 22 | Headless | Chế độ chạy trình duyệt không giao diện, nhanh và phù hợp CI. | Mặc định của Playwright |
-| 23 | Slow motion | Chèn độ trễ giữa các thao tác để mắt người theo kịp khi demo. | `slowMo: 100` |
-| 24 | Browser context | Phiên trình duyệt độc lập, có cookie và storage riêng. Dùng để chạy nhiều vai trò mà không lẫn phiên đăng nhập. | Context user và context admin |
-| 25 | Trace | Bản ghi chi tiết gồm timeline, ảnh DOM, network và log của một lần chạy test. | Mở bằng `npx playwright show-trace` |
-| 26 | Sharding | Chia bộ test cho nhiều máy chạy song song. | `--shard=1/3` |
-| 27 | Fixture | Tài nguyên dùng chung do công cụ cấp hoặc tự viết, có thể dựng môi trường trước và dọn dẹp sau mỗi test. | `page`, `request`, fixture tạo user |
+| 7 | Test runner | Chương trình phát hiện, chạy và tổng hợp kết quả test. | `npx playwright test` |
+| 8 | Test suite | Tập hợp nhiều test case được chạy cùng nhau. | Toàn bộ thư mục `tests/` |
+| 9 | Test case | Một tình huống kiểm tra có điều kiện đầu vào, các bước và kết quả mong đợi. | Đăng nhập sai mật khẩu phải báo lỗi |
+| 10 | Assertion | Câu lệnh so sánh kết quả thực tế với kỳ vọng và quyết định test pass hay fail. | `expect(total).toHaveText('32.400.000 ₫')` |
+| 11 | Test oracle | Nguồn xác định kết quả đúng. Có thể là yêu cầu, bảng tính, API khác hoặc chuyên gia. | FR-09 quy định giảm 10% |
+| 12 | Auto-waiting | Công cụ tự chờ phần tử đủ điều kiện trước khi thao tác, thay vì ngủ cố định. | Chờ nút hiện, ổn định và nhận được click |
+| 13 | Timeout | Thời gian tối đa cho một thao tác, một assertion hoặc cả test trước khi báo lỗi. | 3 giây cho một assertion |
+| 14 | Retry | Chạy lại test fail, hoặc thử lại một assertion, nhằm giảm nhiễu do thời điểm. | `retries: 2` |
+| 15 | Retrying assertion | Assertion tự thử lại đến khi đúng hoặc hết thời gian chờ. | `toBeVisible()` tự chờ |
+| 16 | Headed | Chế độ hiện giao diện trình duyệt để quan sát. | `--headed` |
+| 17 | Headless | Chế độ chạy trình duyệt không giao diện, nhanh và phù hợp CI. | Mặc định của Playwright |
+| 18 | Slow motion | Chèn độ trễ giữa các thao tác để mắt người theo kịp khi demo. | `slowMo: 100` |
+| 19 | Browser context | Phiên trình duyệt độc lập, có cookie và storage riêng. Dùng để chạy nhiều vai trò mà không lẫn phiên đăng nhập. | Context user và context admin |
+| 20 | Trace | Bản ghi chi tiết gồm timeline, ảnh DOM, network và log của một lần chạy test. | Mở bằng `npx playwright show-trace` |
+| 21 | Fixture | Tài nguyên dùng chung do công cụ cấp hoặc tự viết, có thể dựng môi trường trước và dọn dẹp sau mỗi test. | `page`, `request`, fixture tạo user |
 
 **Nhóm thiết kế và dữ liệu**
 
 | # | Từ khóa | Giải thích | Ví dụ |
 |---|---|---|---|
-| 28 | Test data | Dữ liệu chuẩn bị sẵn để chạy test. | Tài khoản mẫu, sản phẩm mẫu, coupon |
-| 29 | Data-driven testing | Một luồng test chạy lặp với bảng dữ liệu nhiều dòng, mỗi dòng là một case. | Mỗi dòng dữ liệu sinh ra một test |
-| 30 | Keyword-driven testing | Test được mô tả bằng bộ từ khóa như mở trang, nhập, bấm, kiểm tra, thay vì viết mã trực tiếp. | Bảng Excel với cột hành động |
-| 31 | BDD | Phát triển hướng hành vi, mô tả test bằng Given-When-Then để người không biết lập trình cùng đọc. | Given đã đăng nhập, When thêm vào giỏ, Then badge bằng 1 |
-| 32 | POM (Page Object Model) | Cách gói mỗi trang web thành một class, ghi sẵn locator và thao tác. Test chỉ gọi class đó, khi giao diện đổi chỉ cần sửa một chỗ. | `LoginPage`, `CartPage` |
-| 33 | Test double | Đối tượng giả thay cho thành phần thật khi test, gồm mock, stub, fake và spy. | Giả lập API thanh toán |
-| 34 | Test environment | Môi trường chạy test gồm trình duyệt, hệ điều hành, cấu hình mạng và hạ tầng, tách biệt với môi trường thật. | Staging chạy Chromium trên Linux |
-| 35 | Test configuration | Một cấu hình chạy, quy định trình duyệt, kích thước màn hình và môi trường. | Project `chromium`, `firefox`, `webkit` |
-| 36 | Smoke test | Bộ test ngắn kiểm tra hệ thống có thể khởi động và các luồng chính có chạy được không. | Đăng nhập và mở trang chủ |
-| 37 | Regression test | Bộ test kiểm tra tính năng cũ không bị hỏng sau khi thay đổi mã nguồn. | Chạy lại toàn bộ test sau mỗi PR |
-| 38 | Contract test | Kiểm tra hai bên giao tiếp đúng thỏa thuận về dữ liệu và API. | Frontend và backend cùng hiểu một schema |
+| 22 | Test data | Dữ liệu chuẩn bị sẵn để chạy test. | Tài khoản mẫu, sản phẩm mẫu, coupon |
+| 23 | Data-driven testing | Một luồng test chạy lặp với bảng dữ liệu nhiều dòng, mỗi dòng là một case. | Mỗi dòng dữ liệu sinh ra một test |
+| 24 | POM (Page Object Model) | Cách gói mỗi trang web thành một class, ghi sẵn locator và thao tác. Test chỉ gọi class đó, khi giao diện đổi chỉ cần sửa một chỗ. | `LoginPage`, `CartPage` |
+| 25 | Smoke test | Bộ test ngắn kiểm tra hệ thống có thể khởi động và các luồng chính có chạy được không. | Đăng nhập và mở trang chủ |
+| 26 | Regression test | Bộ test kiểm tra tính năng cũ không bị hỏng sau khi thay đổi mã nguồn. | Chạy lại toàn bộ test sau mỗi PR |
 
 **Nhóm chất lượng test**
 
 | # | Từ khóa | Giải thích | Ví dụ |
 |---|---|---|---|
-| 39 | Flaky test | Test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu, thường do thời gian chờ, dữ liệu dùng chung hoặc môi trường không ổn định. | Test pass 7/10 lần |
-| 40 | Quarantine | Tách test flaky khỏi đường chạy chính, theo dõi riêng và sửa dần để không chặn phát hành. | Chuyển test vào nhóm `@quarantine` |
-| 41 | False positive | Test báo fail nhưng sản phẩm thực ra đúng, thường do test hoặc môi trường. | Chờ quá ngắn nên chưa thấy thông báo |
-| 42 | False negative | Test báo pass nhưng sản phẩm thực ra sai, thường do assertion quá yếu. | Chỉ kiểm tra phần tử tồn tại, không kiểm tra nội dung |
-| 43 | Coverage | Mức độ bao phủ của test, có thể đo theo dòng mã, nhánh, yêu cầu hoặc luồng nghiệp vụ. | Đếm số yêu cầu đã có ít nhất một test |
-| 44 | Test debt | Phần nợ kỹ thuật tích lũy trong bộ test: test trùng lặp, chậm, flaky hoặc lỗi thời. | Test cũ còn kiểm tra màn hình đã xóa |
+| 27 | Flaky test | Test lúc pass lúc fail trên cùng một mã nguồn và cùng dữ liệu, thường do thời gian chờ, dữ liệu dùng chung hoặc môi trường không ổn định. | Test pass 7/10 lần |
+| 28 | Quarantine | Tách test flaky khỏi đường chạy chính, theo dõi riêng và sửa dần để không chặn phát hành. | Chuyển test vào nhóm `@quarantine` |
+| 29 | False positive | Test báo fail nhưng sản phẩm thực ra đúng, thường do test hoặc môi trường. | Chờ quá ngắn nên chưa thấy thông báo |
+| 30 | False negative | Test báo pass nhưng sản phẩm thực ra sai, thường do assertion quá yếu. | Chỉ kiểm tra phần tử tồn tại, không kiểm tra nội dung |
+| 31 | Coverage | Mức độ bao phủ của test, có thể đo theo dòng mã, nhánh, yêu cầu hoặc luồng nghiệp vụ. | Đếm số yêu cầu đã có ít nhất một test |
 
 ### 3. Quy trình thực hiện
 

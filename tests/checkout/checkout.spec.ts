@@ -8,6 +8,7 @@ import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { loginViaAPI, registerViaAPI, seedAuthToken } from '../support/auth';
 import { applyApiThrottle } from '../support/throttle';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { HomePage } from '../pages/HomePage';
 
 const API = 'http://localhost:3000';
 const PRODUCT = 'iPhone 15 Pro Max';
@@ -43,8 +44,8 @@ async function addProductAndOpenCheckout(page: Page): Promise<void> {
   // Mandatory guard: clicking checkout before /api/users/me resolves redirects to /login.
   await expect(page.getByRole('link', { name: /Chào/ })).toBeVisible();
 
-  const card = page.locator('.bg-white', { hasText: PRODUCT });
-  await card.getByRole('button', { name: 'Thêm vào giỏ' }).click();
+  const card = new HomePage(page).productCard(PRODUCT);
+  await card.getByRole('button', { name: 'Thêm vào giỏ', exact: true }).click();
   await page.getByRole('link', { name: 'Giỏ hàng' }).click();
   await page.getByRole('button', { name: 'Tiến hành thanh toán' }).click();
   await expect(page).toHaveURL(/\/checkout$/);
@@ -130,7 +131,7 @@ test('Test 5: FIND-C3 The cart must be cleared after a successful checkout', asy
   // Navigate back in-app so the in-memory cart survives.
   await page.getByRole('button', { name: 'Quay lại trang chủ' }).click();
   await page.getByRole('link', { name: 'Giỏ hàng' }).click();
-  await expect.soft(page.getByText('Giỏ hàng của bạn đang trống')).toBeVisible();
+  await expect.soft(page.getByRole('heading', { name: 'Giỏ hàng của bạn đang trống' })).toBeVisible();
 });
 
 test('Test 6: FIND-C4 Backend must ignore a client-sent total_amount', async ({ request }) => {
@@ -154,5 +155,5 @@ test('Test 7: FIND-C5 The checkout page must have exactly one <h1>', async ({
 }) => {
   // actual: 0 <h1> (the page title is an <h2>)
   await page.goto('/checkout', { waitUntil: 'domcontentloaded' });
-  await expect.soft(page.locator('h1')).toHaveCount(1);
+  await expect.soft(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });

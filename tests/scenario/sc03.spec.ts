@@ -78,7 +78,10 @@ for (const couponCase of couponCases) {
 
     if ('expectedTotal' in couponCase) {
       await expect(page.getByText(couponCase.expectedMessage)).toBeVisible();
-      const totalText = await page.locator('p').filter({ hasText: 'Thành tiền:' }).innerText();
+      const totalText = await page
+        .getByRole('paragraph')
+        .filter({ hasText: 'Thành tiền:' })
+        .innerText();
       expect.soft(
         Number(totalText.replace(/[^\d]/g, '')),
         'SAVE10 should reduce the cart total by 10%',
@@ -86,17 +89,19 @@ for (const couponCase of couponCases) {
       return;
     }
 
-    await expect(page.locator('p').filter({ hasText: couponCase.expectedMessage })).toBeVisible();
+    await expect(
+      page.getByRole('paragraph').filter({ hasText: couponCase.expectedMessage }),
+    ).toBeVisible();
   });
 }
 
 test('Scenario 3: BIGBUY is rejected below its minimum order amount', async ({ page, request }) => {
   await openCheckout(page, request);
-  await page.locator('input[type="number"]').fill('400000');
+  await page.getByRole('spinbutton').fill('400000');
   await applyCoupon(page, 'BIGBUY');
 
   await expect(
-    page.locator('p').filter({ hasText: 'Đơn hàng chưa đủ giá trị tối thiểu' }),
+    page.getByRole('paragraph').filter({ hasText: 'Đơn hàng chưa đủ giá trị tối thiểu' }),
   ).toBeVisible();
 });
 
@@ -118,7 +123,7 @@ test('Scenario 3: SAVE10 cannot be reused after checkout by the same user', asyn
 
   await applyCoupon(page, 'SAVE10');
   await expect(
-    page.locator('p').filter({ hasText: 'Bạn đã sử dụng mã này' }),
+    page.getByRole('paragraph').filter({ hasText: 'Bạn đã sử dụng mã này' }),
   ).toBeVisible();
 });
 

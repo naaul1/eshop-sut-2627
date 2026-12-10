@@ -11,9 +11,16 @@ export class LoginPage {
     constructor(page: Page) {
         this.page = page;
 
-        this.emailInput = page.locator('form input').nth(0);
-        this.passwordInput = page.locator('form input').nth(1);
-        this.submitButton = page.locator('form button[type="submit"]');
+        // The SUT renders <label> next to <input> without htmlFor/id, so the
+        // labels are not part of the accessible name yet. Roles keep the
+        // locators resilient until that accessibility bug is fixed.
+        this.emailInput = page.getByRole('textbox').nth(0);
+        // Password inputs have no implicit "textbox" role, so fall back to the
+        // semantic type selector once the SUT masks the field (FIND-A1).
+        this.passwordInput = page
+            .locator('input[type="password"]')
+            .or(page.getByRole('textbox').nth(1));
+        this.submitButton = page.getByRole('button', { name: 'Sign In' });
         this.errorMessage = page.getByText(/Đăng nhập thất bại./);
     }
     

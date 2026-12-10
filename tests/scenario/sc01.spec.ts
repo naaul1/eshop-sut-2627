@@ -6,7 +6,10 @@
 
 
 import { test, expect } from '@playwright/test';
+import { CartPage } from '../pages/CartPage';
+import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
+import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { registerViaAPI } from '../support/auth';
 import { applyApiThrottle } from '../support/throttle';
 
@@ -20,56 +23,47 @@ test.beforeEach(async ({ page }) => {
 
 test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     const email = `scenario-smoke-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+    const loginPage = new LoginPage(page);
+    const home = new HomePage(page);
+    let totalProducts = 0;
 
     await test.step('Create a throwaway user via API', async () => {
         await registerViaAPI(request, { name: 'Scenario Smoke User', email, password: PASSWORD });
     });
 
     await test.step('Navigate to the login page', async () => {
-        await page.goto('http://localhost:5173/login', { waitUntil: 'domcontentloaded' });
+        await loginPage.goto();
     });
 
-    await test.step('Fill email input', async () => {
-        const emailInput = page.locator('form input').nth(0);
-        await emailInput.fill(email);
-    });
-
-    await test.step('Fill password input', async () => {
-        const passwordInput = page.locator('form input').nth(1);
-        await passwordInput.fill(PASSWORD);
-    });
-
-    await test.step('Click the submit button', async () => {
-        const submitButton = page.locator('form button[type="submit"]');
-        await submitButton.click();
+    await test.step('Enter valid credentials and submit the form', async () => {
+        await loginPage.login(email, PASSWORD);
     });
 
     await test.step('Verify that the user is redirected to the home page', async () => {
-        await expect(page).toHaveURL('http://localhost:5173/');
+        await expect(page).toHaveURL('/');
     });
 
     await test.step('Verify that the page have only 1 h1 element', async () => {
-        const h1Elements = page.locator('h1');
-        const h1Count = await h1Elements.count();
-        expect.soft(h1Count).toBe(1);
+        await expect(home.productCards.first()).toBeVisible();
+        await expect.soft(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     });
 
-    let productCards: any;
-
     await test.step('Verify each product card is displayed with the correct information', async () => {
-        productCards = page.locator('main > div > div.grid > div');
-        // Wait for the product cards to be fetched
-        await productCards.first().waitFor({ timeout: 5000 });
+        // Wait for the product cards to be fetched.
+        await expect(home.productCards.first()).toBeVisible();
 
-        const productCount = await productCards.count();
+        const productCount = await home.productCards.count();
+        totalProducts = productCount;
         console.log(`Found ${productCount} product cards on the page.`);
 
         for (let i = 0; i < productCount; i++) {
-            const productCard = productCards.nth(i);
-            
+            const productCard = home.productCards.nth(i);
+
+            // Attribute checks need the <img> element itself: an empty alt
+            // removes it from the accessibility tree.
             const image = productCard.locator('img');
-            const title = productCard.locator('h2');
-            const price = productCard.locator('p');
+            const title = productCard.getByRole('heading', { level: 2 });
+            const price = productCard.getByRole('paragraph');
 
             expect.soft(
                 image,
@@ -104,20 +98,19 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     });
 
     await test.step('Search products by name', async () => {
-        const searchInput = page.getByPlaceholder('Tìm kiếm...');
-        const searchButton = page.getByRole('button', { name: 'Tìm' });
-
-        await searchInput.fill('iPhone');
-        await searchButton.click();
-
-        productCards = page.locator('main > div > div.grid > div');
+        await home.search('iPhone');
 
         await expect.soft(
-            productCards.first(),
+            home.productCards.first(),
             'At least one product card should be visible after searching for "iPhone"',
         ).toBeVisible();
+        // Wait until the filtered result has replaced the full catalog.
+        await expect(
+            home.productCards.filter({ hasNotText: 'iPhone' }),
+            'Every visible product should match the search keyword',
+        ).toHaveCount(0);
 
-        const productCount = await productCards.count();
+        const productCount = await home.productCards.count();
         expect.soft(
             productCount,
             'Expected at least one product to be found after searching for "iPhone"',
@@ -125,7 +118,7 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
 
         for (let index = 0; index < productCount; index++) {
             await expect.soft(
-                productCards.nth(index).locator('h2'),
+                home.productCards.nth(index).getByRole('heading', { level: 2 }),
                 `Product ${index + 1} name should match the search keyword`,
             ).toContainText('iPhone', { ignoreCase: true });
         }
@@ -134,10 +127,9 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     await test.step('Verify that HTML search input is escaped', async () => {
         const htmlKeyword = '<img src=x onerror=alert("XSS")>';
 
-        await page.getByPlaceholder('Tìm kiếm...').fill(htmlKeyword);
-        await page.getByRole('button', { name: 'Tìm' }).click();
+        await home.search(htmlKeyword);
 
-        const resultText = page.locator('div.mb-4.text-gray-600');
+        const resultText = home.searchResultText;
 
         await expect.soft(
             resultText,
@@ -147,10 +139,11 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
         );
 
         await expect.soft(
-            resultText.locator('img'),
+            resultText.getByRole('img'),
             `Result text should not contain any img elements`,
         ).toHaveCount(0);
 
+        // <script> has no ARIA role, so a tag locator is required here.
         await expect.soft(
             resultText.locator('script'),
             `Result text should not contain any script elements`,
@@ -159,18 +152,19 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     });
 
     await test.step('Clear search results for the next test', async () => {
-        // Empty the search input for the next test step
-        await page.getByPlaceholder('Tìm kiếm...').fill('');
-        await page.getByRole('button', { name: 'Tìm' }).click();
-        productCards = page.locator('main > div > div.grid > div');
-        productCards.first().waitFor({ timeout: 5000 });
+        await home.search('');
+        // Wait until the full catalog replaces the filtered result.
+        await expect(home.productCards.nth(totalProducts - 1)).toBeVisible();
     });
 
     await test.step('Verify that product have a "Xem chi tiết" button', async () => {
-        const productCount = await productCards.count();
+        const productCount = await home.productCards.count();
         for (let i = 0; i < productCount; i++) {
-            const productCard = productCards.nth(i);
-            const detailsButton = productCard.locator('a', { hasText: 'Xem chi tiết' });
+            const productCard = home.productCards.nth(i);
+            const detailsButton = productCard.getByRole('link', {
+                name: 'Xem chi tiết',
+                exact: true,
+            });
             await expect.soft(
                 detailsButton,
                 `Product ${i + 1} should have a "Xem chi tiết" button`,
@@ -178,7 +172,10 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
         }
     });
 
-    productCards.first().locator('a', { hasText: 'Xem chi tiết' }).click();
+    await home.productCards
+        .first()
+        .getByRole('link', { name: 'Xem chi tiết', exact: true })
+        .click();
 
     await test.step('Verify that the product detail page is displayed', async () => {
         await expect(
@@ -189,15 +186,15 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
     });
     
     await test.step('Verify that add to cart function is working with correct information', async () => {
-        const quantityInput = page.locator('input[type="number"]');
-        const addToCartButton = page.getByRole('button', { name: 'Thêm vào giỏ hàng', exact: true });
+        const detail = new ProductDetailPage(page);
+        const cart = new CartPage(page);
         const cartButton = page.getByRole('link', { name: 'Giỏ hàng', exact: true });
-        const productTitle = await page.locator('main h1').textContent();
-        const productPrice = await page.locator('main p').first().textContent();
+        const productTitle = await detail.title.textContent();
+        const productPrice = await detail.price.textContent();
 
-        await quantityInput.fill('1');
-        await addToCartButton.click();
-        await addToCartButton.click();
+        await detail.setQuantity(1);
+        await detail.addToCart();
+        await detail.addToCart();
         await cartButton.click();
 
         await expect(
@@ -205,17 +202,16 @@ test('Test Scenario 1: Smoke Test', async ({ page, request }) => {
             'Cart page must be displayed',
         ).toHaveURL(/\/cart$/);
 
-        const cartItems = page.locator('table > tbody  > tr');
-        const cartItemCountValue = await cartItems.count();
         await expect(
-            cartItemCountValue, 
+            cart.rows,
             'Expected 1 item in the cart'
-        ).toBe(1);
+        ).toHaveCount(1);
 
-        const cartItemTitle = cartItems.nth(0).locator('td').nth(0);
-        const cartItemPrice = cartItems.nth(0).locator('td').nth(1);
-        const cartItemQuantity = cartItems.nth(0).locator('td').nth(2);
-        const cartItemTotal = cartItems.nth(0).locator('td').nth(3);
+        const cartItem = cart.rows.first().getByRole('cell');
+        const cartItemTitle = cartItem.nth(0);
+        const cartItemPrice = cartItem.nth(1);
+        const cartItemQuantity = cartItem.nth(2);
+        const cartItemTotal = cartItem.nth(3);
 
         await expect.soft(
             cartItemTitle,

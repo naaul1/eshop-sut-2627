@@ -10,9 +10,10 @@ export class CartPage {
 
     constructor(page: Page) {
         this.page = page;
-        this.rows = page.locator('table tbody tr');
+        // Body rows expose cells; the header row exposes columnheaders instead.
+        this.rows = page.getByRole('row').filter({ has: page.getByRole('cell') });
         this.emptyMessage = page.getByRole('heading', { name: 'Giỏ hàng của bạn đang trống' });
-        this.emptyIllustration = page.locator('main img, main svg');
+        this.emptyIllustration = page.getByRole('main').getByRole('img');
         this.totalLabel = page.getByText('Tổng cộng', { exact: false });
         this.continueShoppingLink = page.getByRole('link', {
             name: 'Tiếp tục mua sắm',
@@ -33,6 +34,6 @@ export class CartPage {
     }
 
     async openCartFromHeader(): Promise<void> {
-        await this.page.getByRole('link', { name: /Giỏ hàng/ }).click();
+        await this.page.getByRole('link', { name: 'Giỏ hàng' }).click();
     }
 }

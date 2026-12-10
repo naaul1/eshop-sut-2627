@@ -32,7 +32,7 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     locale: 'vi-VN',               // makes toLocaleString() deterministic: 6.000.000
     timezoneId: 'Asia/Ho_Chi_Minh',
-    headless: false,                // headless by default, unless test:headed
+    headless: true,                // headless by default, unless test:headed
     trace: 'retain-on-failure',    // evidence for flake investigations
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

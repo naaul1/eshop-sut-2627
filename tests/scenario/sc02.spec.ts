@@ -54,9 +54,10 @@ async function loginAdmin(browser: Browser): Promise<{
 }
 
 async function readRevenue(page: Page): Promise<number> {
-  const revenueCard = page.locator('div.bg-white')
-    .filter({ hasText: 'Tổng doanh thu (Delivered)' });
-  const revenueText = await revenueCard.locator('p').textContent();
+  const revenueText = await page
+    .getByRole('paragraph')
+    .filter({ hasText: '₫' })
+    .textContent();
   return Number((revenueText ?? '').replace(/[^\d]/g, ''));
 }
 
@@ -85,13 +86,13 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await home.openCart();
     await userPage.getByRole('button', { name: 'Tiến hành thanh toán' }).click();
     await expect(userPage).toHaveURL(/\/checkout$/);
-    await expect(userPage.locator('ul.list-disc li')).toHaveCount(2);
+    await expect(userPage.getByRole('listitem')).toHaveCount(2);
 
     await userPage.getByPlaceholder('Nhập mã giảm giá...').fill('SAVE10');
     await userPage.getByRole('button', { name: 'Áp dụng' }).click();
     await expect(userPage.getByText(/Áp dụng thành công/)).toBeVisible();
     await expect.soft(
-      userPage.locator('p').filter({ hasText: 'Thành tiền:' }),
+      userPage.getByRole('paragraph').filter({ hasText: 'Thành tiền:' }),
       'SAVE10 should reduce the cart total by 10%',
     ).toContainText('32.400.000 ₫');
 
@@ -130,7 +131,7 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await ordersLoaded;
     await adminPage.getByText('Đơn hàng', { exact: true }).click();
 
-    const adminOrder = adminPage.locator('tbody tr').filter({ hasText: `#${orderId}` });
+    const adminOrder = adminPage.getByRole('row').filter({ hasText: `#${orderId}` });
     await expect(adminOrder).toContainText('Chờ xác nhận');
     await adminOrder.getByRole('button', { name: 'Xác nhận' }).click();
     await expect(adminOrder).toContainText('Đã xác nhận');
@@ -140,7 +141,7 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await userPage.getByRole('button', { name: 'Quay lại trang chủ' }).click();
     await userPage.getByRole('link', { name: /Chào/ }).click();
     await expect(userPage.getByRole('heading', { name: 'Lịch sử đơn hàng' })).toBeVisible();
-    const userOrder = userPage.locator('tbody tr').filter({ hasText: `#${orderId}` });
+    const userOrder = userPage.getByRole('row').filter({ hasText: `#${orderId}` });
     await expect(userOrder).toContainText('Đang giao');
 
     let cancelAlert = '';
@@ -161,7 +162,7 @@ test('Scenario 2: User checkout, coupon, admin fulfillment, cancellation and rev
     await refreshedOrders;
     await adminPage.getByText('Đơn hàng', { exact: true }).click();
 
-    const refreshedOrder = adminPage.locator('tbody tr').filter({ hasText: `#${orderId}` });
+    const refreshedOrder = adminPage.getByRole('row').filter({ hasText: `#${orderId}` });
     await expect(refreshedOrder).toContainText('Đã hủy');
     await expect.soft(
       refreshedOrder.getByRole('button', { name: 'Đánh dấu Đã giao' }),

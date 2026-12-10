@@ -18,7 +18,7 @@ test('Test 1: Add one product to the cart from the catalog', async ({ page }) =>
 
     await expect(cart.rows).toHaveCount(1);
     await expect(cart.rows.first()).toContainText(PRODUCTS.iphone.name);
-    await expect(cart.rows.first().locator('td').nth(2)).toHaveText('1');
+    await expect(cart.rows.first().getByRole('cell').nth(2)).toHaveText('1');
 });
 
 test('Test 2: Add two different products to the cart', async ({ page }) => {
@@ -49,7 +49,7 @@ test('Test 3: Add a product from its detail page', async ({ page }) => {
 
     await expect(cart.rows).toHaveCount(1);
     await expect(cart.rows.first()).toContainText(PRODUCTS.iphone.name);
-    await expect(cart.rows.first().locator('td').nth(2)).toHaveText('2');
+    await expect(cart.rows.first().getByRole('cell').nth(2)).toHaveText('2');
 });
 
 test('Test 4: FIND-B1 adding the same product twice merges into one row', async ({ page }) => {
@@ -62,7 +62,7 @@ test('Test 4: FIND-B1 adding the same product twice merges into one row', async 
     await home.openCart();
 
     await expect.soft(cart.rows).toHaveCount(1);
-    await expect.soft(cart.rows.first().locator('td').nth(2)).toHaveText('2');
+    await expect.soft(cart.rows.first().getByRole('cell').nth(2)).toHaveText('2');
 });
 
 test('Test 5: FIND-B2 cart quantity controls update quantity and total', async ({ page }) => {
@@ -81,11 +81,11 @@ test('Test 5: FIND-B2 cart quantity controls update quantity and total', async (
 
     if (await increase.count() > 0 && await decrease.count() > 0) {
         await increase.click();
-        await expect(row.locator('td').nth(2)).toHaveText('2');
-        await expect(row.locator('td').nth(3)).toContainText('60.000.000 ₫');
+        await expect(row.getByRole('cell').nth(2)).toHaveText('2');
+        await expect(row.getByRole('cell').nth(3)).toContainText('60.000.000 ₫');
 
         await decrease.click();
-        await expect(row.locator('td').nth(2)).toHaveText('1');
+        await expect(row.getByRole('cell').nth(2)).toHaveText('1');
     }
 });
 
@@ -136,7 +136,7 @@ test('Test 9: FIND-B6 the cart navigation link shows the item-count badge', asyn
     await home.goto();
     await home.addProductToCart(PRODUCTS.iphone.name);
 
-    const badge = page.getByRole('link', { name: /Giỏ hàng/ }).locator('span');
+    const badge = page.getByRole('link', { name: /Giỏ hàng/ }).getByText('1', { exact: true });
     await expect.soft(badge).toHaveText('1');
 });
 
@@ -144,6 +144,8 @@ test('Test 10: FIND-B7 catalog product images have descriptive alt text', async 
     const home = new HomePage(page);
     await home.goto();
 
+    // Attribute checks need the <img> elements themselves: an empty alt
+    // removes them from the accessibility tree, so role locators cannot see it.
     const images = home.productCards.locator('img');
     await expect(images.first()).toBeVisible();
     for (let index = 0; index < await images.count(); index++) {

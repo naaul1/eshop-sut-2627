@@ -54,6 +54,10 @@
       - [Coverage E2E](#coverage-e2e-1)
       - [Kịch bản #2: Mua hàng và xử lý đơn](#kịch-bản-2-mua-hàng-và-xử-lý-đơn-1)
       - [Kịch bản #3: Ma trận coupon](#kịch-bản-3-ma-trận-coupon)
+  - [3. Ứng dụng AI Skill trong quy trình kiểm thử](#3-ứng-dụng-ai-skill-trong-quy-trình-kiểm-thử)
+    - [3.1 Các Skill được sử dụng](#31-các-skill-được-sử-dụng)
+    - [3.2 Quy trình áp dụng chung cho toàn dự án](#32-quy-trình-áp-dụng-chung-cho-toàn-dự-án)
+    - [3.3 Nhận xét hiệu quả](#33-nhận-xét-hiệu-quả)
 - [IV. Tài liệu tham khảo](#iv-tài-liệu-tham-khảo)
 
 ## I. Thông tin chung
@@ -1394,6 +1398,31 @@ Scenario 2 gom các kiểm tra mềm bằng `softExpect`; Scenario 3 dùng asser
 6. Xóa token và truy cập trực tiếp `/checkout`; kỳ vọng chuyển về `/login`. **Fail:** trình duyệt vẫn ở `/checkout`.
 
 **Kết quả chạy:** 6 test trên Chrome 155, gồm 4 pass và 2 fail. Hai test fail tương ứng với lỗi tính giảm giá `SAVE10` và thiếu kiểm soát đăng nhập ở route checkout. Kết quả được giữ fail để phản ánh hành vi SUT, không bỏ qua hoặc nới lỏng assertion.
+
+### 3. Ứng dụng AI Skill trong quy trình kiểm thử
+
+#### 3.1 Các Skill được sử dụng
+
+Thay vì chỉ prompt rời rạc từng đoạn code, nhóm sử dụng bộ **Playwright Test Agents** chính thức của Microsoft kết hợp với các **Agent Skills** (`SKILL.md`) phổ biến trong cộng đồng kiểm thử để sinh và bảo trì đồng bộ toàn bộ bộ test (cả Playwright lẫn WebdriverIO) cho hệ thống EShop:
+
+| Tên Skill / Agent | Nguồn thực tế | Vai trò trong dự án EShop |
+| :--- | :--- | :--- |
+| **`playwright-test-planner`** | Playwright Test Agents (Microsoft) | Đọc đặc tả chức năng (FR) và cấu trúc DOM của EShop để lên danh sách test case cho các nhóm Auth, Cart, Checkout và 3 kịch bản E2E. |
+| **`playwright-test-generator`** | Playwright Test Agents (Microsoft) | Sinh mã nguồn kiểm thử tự động từ bản kế hoạch, tự động chọn locator theo vai trò (`getByRole`, `getByPlaceholder`) và viết web-first assertion. |
+| **`e2e-testing-patterns`** / **`playwright-skill`** | Cộng đồng Agent Skills (`anthropics/skills`, `obra/superpowers`) | Áp đặt quy chuẩn kiến trúc cho toàn repo: tách Page Object (`tests/pages/`), tách dữ liệu (`tests/data/`), dùng API seed user (`registerViaAPI`) thay vì lặp lại thao tác đăng ký trên UI. |
+
+#### 3.2 Quy trình áp dụng chung cho toàn dự án
+
+Toàn bộ 34 test Playwright và các spec WebdriverIO của nhóm đều được triển khai theo quy trình 3 bước thống nhất:
+
+1. **Lập kế hoạch & chuẩn hóa quy tắc:** Nhóm nạp tài liệu đặc tả EShop cùng cấu trúc thư mục hiện có vào `playwright-test-planner` và `e2e-testing-patterns` để AI nắm rõ quy ước đặt tên, cấu trúc POM và các đặc thù DOM của ứng dụng (ví dụ: form đăng nhập thiếu label, thẻ sản phẩm cần truy xuất qua thẻ cha).
+2. **Sinh mã hàng loạt theo từng phân hệ:** Dựa trên khung quy tắc đã thiết lập, `playwright-test-generator` lần lượt sinh dữ liệu mẫu (`users.json`, `products.json`, `coupons.json`), các lớp Page Object (`LoginPage`, `CartPage`, `CheckoutPage`) và các file `.spec.ts` cho từng nhóm chức năng. Với WebdriverIO, nhóm dùng lại chính bộ dữ liệu và kịch bản này để chuyển đổi sang cú pháp Mocha (`sc02.e2e.ts`, `sc03.e2e.ts`).
+3. **Chạy thực nghiệm và hiệu chỉnh (Human-in-the-loop):** Nhóm chạy toàn bộ bộ test trên môi trường local (`workers: 1`), kiểm tra báo cáo HTML và Trace Viewer để rà soát kết quả. Các phần logic nghiệp vụ đặc thù (như dùng lại cùng một user để test giới hạn lượt dùng coupon hay dùng `page.route` sửa `total_amount` gửi lên server) được nhóm trực tiếp tinh chỉnh lại để đảm bảo Test Oracle chính xác.
+
+#### 3.3 Nhận xét hiệu quả
+
+* **Ưu điểm:** Giúp nhóm dựng khung POM, tách dữ liệu JSON và viết đồng loạt hàng chục test case nhanh và đồng nhất về phong cách code, hạn chế lỗi cú pháp hoặc dùng `waitForTimeout` tùy tiện.
+* **Hạn chế:** AI đôi khi tự động sửa hoặc nới lỏng assertion khi thấy test fail, hoặc chưa hiểu hết các luồng chuyển trạng thái phức tạp giữa User và Admin. Vì vậy, nhóm luôn rà soát thủ công toàn bộ kết quả để đảm bảo các lỗi thực tế của SUT (`FIND-*`) được giữ đỏ đúng mục đích kiểm thử.
 
 ## IV. Tài liệu tham khảo
 
